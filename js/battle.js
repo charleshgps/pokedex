@@ -185,6 +185,7 @@ const logMessage = (text, className = '') => {
 
 const updateFightButtonState = () => {
     fightButton.disabled = battleInProgress || team1.roster.length === 0 || team2.roster.length === 0;
+    if (typeof refreshBattleSetup === 'function') refreshBattleSetup();
 };
 
 const addFighterToTeam = async (team, input, card, strip) => {
@@ -338,37 +339,38 @@ battleSides.forEach((side) => {
     });
 });
 
+// Multiplicador de um golpe contra os tipos do defensor, a partir de relações
+// de tipo já carregadas.
+const multiplierFrom = (relations, defenderTypes) => defenderTypes.reduce((mult, type) => {
+    if (relations.no_damage_to.some((r) => r.name === type)) return 0;
+    if (relations.double_damage_to.some((r) => r.name === type)) return mult * 2;
+    if (relations.half_damage_to.some((r) => r.name === type)) return mult * 0.5;
+    return mult;
+}, 1);
+
 const getTypeMultiplier = async (attackType, defenderTypes) => {
-    if (!typeRelationsCache[attackType]) {
-        const res = await fetch(`https://pokeapi.co/api/v2/type/${attackType}`);
-        const data = await res.json();
-        typeRelationsCache[attackType] = data.damage_relations;
-    }
-    const relations = typeRelationsCache[attackType];
-    let multiplier = 1;
-    defenderTypes.forEach((defType) => {
-        if (relations.double_damage_to.some((t) => t.name === defType)) multiplier *= 2;
-        if (relations.half_damage_to.some((t) => t.name === defType)) multiplier *= 0.5;
-        if (relations.no_damage_to.some((t) => t.name === defType)) multiplier *= 0;
-    });
-    return multiplier;
+    const relations = await getTypeDamageRelations(attackType);
+    if (!relations) throw new Error('type chart unavailable');
+    return multiplierFrom(relations, defenderTypes);
 };
 
-// Sorteia um dos golpes reais do Pokémon; se ele não tiver nenhum golpe de
-// dano conhecido, cai num golpe genérico do próprio tipo como último recurso.
-const pickMove = (fighter) => {
-    if (fighter.moves.length > 0) {
-        return fighter.moves[Math.floor(Math.random() * fighter.moves.length)];
-    }
+// Golpes reais do Pokémon; se ele não tiver nenhum golpe de dano conhecido,
+// cai num golpe genérico do próprio tipo como último recurso.
+const movesOf = (fighter) => {
+    if (fighter.moves.length > 0) return fighter.moves;
     const usesSpecial = fighter.stats.satk > fighter.stats.atk;
-    return { name: 'Investida', power: 60, type: fighter.types[0], damageClass: usesSpecial ? 'special' : 'physical' };
+    return [{ name: 'Investida', power: 60, type: fighter.types[0], damageClass: usesSpecial ? 'special' : 'physical' }];
+};
+
+const pickMove = (fighter) => {
+    const moves = movesOf(fighter);
+    return moves[Math.floor(Math.random() * moves.length)];
 };
 
 // Quando o golpe escolhido não afeta o defensor (ex: Elétrico em Terra), a
 // luta viraria uma derrota garantida — em vez disso o Pokémon tenta um
 // "golpe de desespero" neutro, mais fraco e sem STAB.
-const calculateDamage = async (attacker, defender) => {
-    const move = pickMove(attacker);
+const calculateDamage = async (attacker, defender, move = pickMove(attacker)) => {
     const isSpecial = move.damageClass === 'special';
     const atkStat = isSpecial ? attacker.stats.satk : attacker.stats.atk;
     const defStat = isSpecial ? defender.stats.sdef : defender.stats.def;
@@ -421,14 +423,18 @@ const recordBattleWin = (winnerFighterName) => {
     if (streak.count >= 3) unlockAchievement('win_streak_3');
 };
 
-const endBattle = (winningSide, losingSide) => {
+// record: false quando a derrota é de quem está jogando — não vale conquista
+// nem Hall da Fama.
+const endBattle = (winningSide, losingSide, { record = true } = {}) => {
     const winner = getActive(winningSide.team);
     const loser = getActive(losingSide.team);
     const winnerName = capitalize(winner.name);
     logMessage(t('battle.log.win', { label: winningSide.label, name: winnerName }));
-    spawnConfetti();
-    recordBattleWin(winnerName);
-    if (typeof addHallOfFameEntry === 'function') addHallOfFameEntry(winner, loser);
+    if (record) {
+        spawnConfetti();
+        recordBattleWin(winnerName);
+        if (typeof addHallOfFameEntry === 'function') addHallOfFameEntry(winner, loser);
+    }
     battleInProgress = false;
     updateFightButtonState();
     // Evento genérico pra quem quiser reagir ao fim de uma luta (ex: o Modo
@@ -439,8 +445,8 @@ const endBattle = (winningSide, losingSide) => {
     }));
 };
 
-const runBattle = async () => {
-    if (battleInProgress || team1.roster.length === 0 || team2.roster.length === 0) return;
+// Zera a luta anterior: vida cheia, primeiro de cada time em campo.
+const prepareBattle = () => {
     battleInProgress = true;
     updateFightButtonState();
     battleLog.innerHTML = '';
@@ -455,48 +461,58 @@ const runBattle = async () => {
     renderRosterStrip(roster2Strip, team2);
 
     logMessage(t('battle.log.start', { count1: team1.roster.length, count2: team2.roster.length }));
-    await sleep(500);
 
-    const sideA = { team: team1, card: fighter1Card, strip: roster1Strip, label: t('battle.team1Label') };
-    const sideB = { team: team2, card: fighter2Card, strip: roster2Strip, label: t('battle.team2Label') };
+    return {
+        sideA: { team: team1, card: fighter1Card, strip: roster1Strip, label: t('battle.team1Label') },
+        sideB: { team: team2, card: fighter2Card, strip: roster2Strip, label: t('battle.team2Label') },
+    };
+};
 
-    let round = 1;
-    while (round <= 200) {
-        const first = getActive(sideA.team).stats.spd >= getActive(sideB.team).stats.spd ? sideA : sideB;
-        const second = first === sideA ? sideB : sideA;
+const executeAttack = async (attackerSide, defenderSide, chosenMove) => {
+    const attacker = getActive(attackerSide.team);
+    const defender = getActive(defenderSide.team);
 
-        for (const [attackerSide, defenderSide] of [[first, second], [second, first]]) {
-            if (!advanceIfFainted(attackerSide)) return endBattle(defenderSide, attackerSide);
-            if (!advanceIfFainted(defenderSide)) return endBattle(attackerSide, defenderSide);
+    const { damage, multiplier, isCrit, move, struggling } = await calculateDamage(attacker, defender, chosenMove);
+    defender.currentHp = Math.max(0, defender.currentHp - damage);
+    updateHpBar(defender, defenderSide.card);
+    shakeCard(defenderSide.card);
+    renderRosterStrip(defenderSide.strip, defenderSide.team);
 
-            const attacker = getActive(attackerSide.team);
-            const defender = getActive(defenderSide.team);
+    let message = t('battle.log.attack', {
+        attacker: capitalize(attacker.name),
+        move: move.name,
+        damage,
+        defender: capitalize(defender.name),
+    });
+    if (isCrit) message += t('battle.log.crit');
+    if (struggling) message += t('battle.log.struggle');
+    else if (multiplier > 1) message += t('battle.log.superEffective');
+    else if (multiplier < 1) message += t('battle.log.notVeryEffective');
+    logMessage(message, attackerSide.team === team1 ? 'log-one' : 'log-two');
+};
 
-            const { damage, multiplier, isCrit, move, struggling } = await calculateDamage(attacker, defender);
-            defender.currentHp = Math.max(0, defender.currentHp - damage);
-            updateHpBar(defender, defenderSide.card);
-            shakeCard(defenderSide.card);
-            renderRosterStrip(defenderSide.strip, defenderSide.team);
+const runBattle = async () => {
+    if (battleInProgress || team1.roster.length === 0 || team2.roster.length === 0) return;
+    const { sideA, sideB } = prepareBattle();
+    try {
+        await sleep(500);
+        for (let round = 1; round <= 200; round += 1) {
+            const first = getActive(sideA.team).stats.spd >= getActive(sideB.team).stats.spd ? sideA : sideB;
+            const second = first === sideA ? sideB : sideA;
 
-            let message = t('battle.log.attack', {
-                attacker: capitalize(attacker.name),
-                move: move.name,
-                damage,
-                defender: capitalize(defender.name),
-            });
-            if (isCrit) message += t('battle.log.crit');
-            if (struggling) message += t('battle.log.struggle');
-            else if (multiplier > 1) message += t('battle.log.superEffective');
-            else if (multiplier < 1) message += t('battle.log.notVeryEffective');
-            logMessage(message, attackerSide === sideA ? 'log-one' : 'log-two');
-
-            await sleep(900);
+            for (const [attackerSide, defenderSide] of [[first, second], [second, first]]) {
+                if (!advanceIfFainted(attackerSide)) return endBattle(defenderSide, attackerSide);
+                if (!advanceIfFainted(defenderSide)) return endBattle(attackerSide, defenderSide);
+                await executeAttack(attackerSide, defenderSide);
+                await sleep(900);
+            }
         }
-        round += 1;
+    } catch (error) {
+        logMessage(t('battle.log.typeError'));
     }
 
     battleInProgress = false;
     updateFightButtonState();
 };
 
-fightButton.addEventListener('click', runBattle);
+fightButton.addEventListener('click', () => (battleStyle === 'play' ? startPlayBattle() : runBattle()));

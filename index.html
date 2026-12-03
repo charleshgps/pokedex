@@ -22,6 +22,7 @@
     <link rel="stylesheet" href="./css/hall-of-fame.css">
     <link rel="stylesheet" href="./css/collection.css">
     <link rel="stylesheet" href="./css/compare.css">
+    <link rel="stylesheet" href="./css/play.css">
     <!-- SCRIPT -->
     <script defer src="./js/utils.js"></script>
     <script defer src="./js/icons.js"></script>
@@ -34,6 +35,8 @@
     <script defer src="./js/pokemon-details.js"></script>
     <script defer src="./js/battle.js"></script>
     <script defer src="./js/teams.js"></script>
+    <script defer src="./js/play.js"></script>
+    <script defer src="./js/team-analysis.js"></script>
     <script defer src="./js/campaign.js"></script>
     <script defer src="./js/hall-of-fame.js"></script>
     <script defer src="./js/quiz.js"></script>
@@ -174,6 +177,7 @@
                             <p class="fighter-placeholder" data-i18n="battle.placeholder">Time vazio</p>
                         </div>
                         <div class="roster-strip" id="roster1Strip"></div>
+                        <button type="button" class="key key-plain key-small analyze-btn" id="analyze1" aria-expanded="false" aria-controls="teamAnalysis" data-i18n="team.analyze">Analisar time</button>
                         <div class="fighter-controls">
                             <form class="fighter-form" id="fighter1Form">
                                 <input type="search" class="field battle-input" id="fighter1Input" list="fighter1List" data-i18n-placeholder="battle.addPlaceholder" data-i18n-label="battle.input1Label" placeholder="Pokémon" aria-label="Pokémon para o time 1" required autocomplete="off">
@@ -206,6 +210,7 @@
                             <p class="fighter-placeholder" data-i18n="battle.placeholder">Time vazio</p>
                         </div>
                         <div class="roster-strip" id="roster2Strip"></div>
+                        <button type="button" class="key key-plain key-small analyze-btn" id="analyze2" aria-expanded="false" aria-controls="teamAnalysis" data-i18n="team.analyze">Analisar time</button>
                         <div class="fighter-controls" id="fighter2Controls">
                             <form class="fighter-form" id="fighter2Form">
                                 <input type="search" class="field battle-input" id="fighter2Input" list="fighter2List" data-i18n-placeholder="battle.addPlaceholder" data-i18n-label="battle.input2Label" placeholder="Pokémon" aria-label="Pokémon para o time 2" required autocomplete="off">
@@ -231,6 +236,27 @@
                     </div>
                 </div>
             </section>
+
+            <div class="play-panel" id="playPanel" hidden></div>
+
+            <div class="readout team-analysis" id="teamAnalysis" aria-live="polite" hidden></div>
+
+            <div class="battle-setup">
+                <span class="setup-label" data-i18n="battle.styleLabel">Como lutar</span>
+                <div class="tabs">
+                    <button type="button" class="tab" id="battleStyleAuto" data-i18n="battle.styleAuto">Automática</button>
+                    <button type="button" class="tab" id="battleStylePlay" data-i18n="battle.stylePlay">Eu jogo</button>
+                </div>
+                <div class="difficulty-row" id="difficultyRow" hidden>
+                    <span class="setup-label" data-i18n="battle.difficultyLabel">Dificuldade</span>
+                    <div class="tabs">
+                        <button type="button" class="tab" id="level-easy" data-i18n="battle.easy">Fácil</button>
+                        <button type="button" class="tab" id="level-medium" data-i18n="battle.medium">Médio</button>
+                        <button type="button" class="tab" id="level-hard" data-i18n="battle.hard">Difícil</button>
+                    </div>
+                    <p class="difficulty-desc" id="difficultyDesc"></p>
+                </div>
+            </div>
 
             <div class="battle-actions">
                 <button type="button" class="key key-yellow btn-fight" id="fightButton" data-i18n="battle.fight" disabled>Lutar</button>
