@@ -20,6 +20,8 @@ const ACHIEVEMENTS = [
     { id: 'quiz_speedster', icon: 'bolt' },
     { id: 'first_capture', icon: 'ball' },
     { id: 'capture_10', icon: 'folder' },
+    { id: 'daily_first', icon: 'calendar' },
+    { id: 'daily_7', icon: 'flame' },
 ];
 
 const ACHIEVEMENTS_KEY = 'pokedexAchievements';

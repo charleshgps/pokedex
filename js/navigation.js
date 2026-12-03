@@ -10,6 +10,7 @@ const screens = {
     hallOfFame: document.getElementById('hallOfFameScreen'),
     collection: document.getElementById('collectionScreen'),
     compare: document.getElementById('compareScreen'),
+    daily: document.getElementById('dailyScreen'),
 };
 
 // Cada tela tem um endereço no hash, pra o "voltar" do navegador/celular
@@ -24,6 +25,7 @@ const SCREEN_HASHES = {
     hallOfFame: 'hall',
     collection: 'colecao',
     compare: 'comparar',
+    daily: 'dia',
 };
 
 let activeScreen = 'menu';
@@ -58,6 +60,7 @@ const onEnterScreen = {
     },
     collection: () => renderCollectionScreen(),
     compare: (params) => enterCompare(params),
+    daily: () => enterDaily(),
     battle: () => restoreSavedTeams(),
     quiz: () => {
         if (quizMode === 'timed') {
@@ -103,6 +106,7 @@ document.getElementById('goHallOfFame').addEventListener('click', () => navigate
 document.getElementById('btnCompare').addEventListener('click', () => {
     if (currentPokemonData) openRoute(`${SCREEN_HASHES.compare}/${currentPokemonData.id}`);
 });
+document.getElementById('goDaily').addEventListener('click', () => navigate('daily'));
 document.getElementById('goCollection').addEventListener('click', () => navigate('collection'));
 document.getElementById('goQuiz').addEventListener('click', () => navigate('quiz'));
 

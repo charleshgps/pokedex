@@ -1,0 +1,153 @@
+/* Pokémon do dia. */
+.daily-stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 170px;
+    padding: 10px;
+    border: 3px solid var(--ink);
+    border-radius: 8px;
+}
+
+.daily-stage img {
+    width: 120px;
+    height: 120px;
+    image-rendering: pixelated;
+}
+
+.daily-silhouette {
+    filter: brightness(0);
+}
+
+.daily-unknown {
+    font-family: var(--font-screen);
+    font-size: 6rem;
+    line-height: 1;
+    color: #1d1a2b;
+}
+
+.daily-answer {
+    padding: 2px 12px;
+    font-family: var(--font-screen);
+    font-size: 1.4rem;
+    background: var(--field);
+    border-radius: 6px;
+}
+
+.daily-form {
+    display: flex;
+    gap: 10px;
+}
+
+.daily-form[hidden],
+.daily-guesses[hidden],
+.daily-error[hidden],
+.daily-result[hidden] {
+    display: none;
+}
+
+.daily-form .field {
+    flex: 1;
+    min-width: 0;
+}
+
+.daily-message {
+    color: #fff;
+    font-weight: 600;
+    text-align: center;
+}
+
+.daily-message:empty {
+    display: none;
+}
+
+.daily-error {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    color: #fff;
+    text-align: center;
+}
+
+.daily-guesses {
+    display: grid;
+    gap: 12px;
+    list-style: none;
+}
+
+.daily-guesses li {
+    display: grid;
+    gap: 6px;
+}
+
+.guess-name {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0 10px;
+    font-weight: 700;
+}
+
+.guess-types {
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+
+.clues {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+}
+
+.clue {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 4px 2px;
+    color: #1d1a2b;
+    background: #c9c6dc;
+    border-radius: 6px;
+}
+
+.clue-hit {
+    background: var(--readout-glow);
+}
+
+.clue-near {
+    background: var(--yellow);
+}
+
+.clue-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.clue-symbol {
+    font-size: 1.15rem;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.daily-result {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    text-align: center;
+}
+
+.daily-share {
+    width: 100%;
+    padding: 10px;
+    font-family: var(--font-ui, inherit);
+    line-height: 1.5;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    background: var(--field);
+    border-radius: 8px;
+    user-select: all;
+}
