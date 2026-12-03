@@ -53,7 +53,10 @@ const getAllPokemonList = () => {
         allPokemonListPromise = fetch('https://pokeapi.co/api/v2/pokemon?limit=1025')
             .then((res) => res.json())
             .then((data) => data.results.map((p) => ({ name: p.name, id: idFromUrl(p.url) })))
-            .catch(() => []);
+            .catch(() => {
+                allPokemonListPromise = null; // falha não fica em cache: dá pra tentar de novo
+                return [];
+            });
     }
     return allPokemonListPromise;
 };

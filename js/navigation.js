@@ -8,6 +8,7 @@ const screens = {
     quiz: document.getElementById('quizScreen'),
     achievements: document.getElementById('achievementsScreen'),
     hallOfFame: document.getElementById('hallOfFameScreen'),
+    collection: document.getElementById('collectionScreen'),
 };
 
 // Cada tela tem um endereço no hash, pra o "voltar" do navegador/celular
@@ -20,14 +21,15 @@ const SCREEN_HASHES = {
     quiz: 'quiz',
     achievements: 'conquistas',
     hallOfFame: 'hall',
+    collection: 'colecao',
 };
 
 let activeScreen = 'menu';
 
 const parseRoute = () => {
-    const [path, param] = location.hash.slice(1).split('/');
+    const [path, ...params] = location.hash.slice(1).split('/');
     const name = Object.keys(SCREEN_HASHES).find((key) => SCREEN_HASHES[key] === path) || 'menu';
-    return { name, param };
+    return { name, params };
 };
 
 const buildUrl = (hash) => (hash ? `#${hash}` : location.pathname + location.search);
@@ -41,15 +43,18 @@ const syncPokedexUrl = () => {
 // O que cada tela precisa fazer ao ser aberta.
 const onEnterScreen = {
     menu: () => showMenuSprite(),
-    pokedex: (param) => {
+    pokedex: ([param]) => {
         const wanted = pokemonFromHash();
         const current = currentPokemonData;
         if (param && wanted && (!current || (wanted !== String(current.id) && wanted !== current.name))) {
             renderPokemon(wanted);
-        } else {
+        } else if (current) {
+            // já estava carregado em segundo plano: agora foi visto
+            trackViewed(current.id);
             syncPokedexUrl();
         }
     },
+    collection: () => renderCollectionScreen(),
     battle: () => restoreSavedTeams(),
     quiz: () => {
         if (quizMode === 'timed') {
@@ -62,7 +67,7 @@ const onEnterScreen = {
     hallOfFame: () => renderHallOfFameScreen(),
 };
 
-const showScreen = (name, param) => {
+const showScreen = (name, params = []) => {
     const changed = name !== activeScreen;
     activeScreen = name;
     Object.entries(screens).forEach(([key, el]) => {
@@ -72,23 +77,27 @@ const showScreen = (name, param) => {
     // Sai da tela do Quiz com um contrarrelógio rodando em segundo plano:
     // pausa o timer em vez de deixar ele terminando escondido.
     if (name !== 'quiz' && typeof stopTimedCountdown === 'function') stopTimedCountdown();
-    if (onEnterScreen[name]) onEnterScreen[name](param);
+    if (onEnterScreen[name]) onEnterScreen[name](params);
 };
 
 const applyRoute = () => {
-    const { name, param } = parseRoute();
-    showScreen(name, param);
+    const { name, params } = parseRoute();
+    showScreen(name, params);
 };
 
-const navigate = (name) => {
-    history.pushState(null, '', buildUrl(SCREEN_HASHES[name]));
+// Abre um endereço criando entrada no histórico.
+const openRoute = (hash) => {
+    history.pushState(null, '', buildUrl(hash));
     applyRoute();
 };
+
+const navigate = (name) => openRoute(SCREEN_HASHES[name]);
 
 document.getElementById('goPokedex').addEventListener('click', () => navigate('pokedex'));
 document.getElementById('goBattle').addEventListener('click', () => navigate('battle'));
 document.getElementById('goAchievements').addEventListener('click', () => navigate('achievements'));
 document.getElementById('goHallOfFame').addEventListener('click', () => navigate('hallOfFame'));
+document.getElementById('goCollection').addEventListener('click', () => navigate('collection'));
 document.getElementById('goQuiz').addEventListener('click', () => navigate('quiz'));
 
 document.querySelectorAll('[data-back]').forEach((button) => {

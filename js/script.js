@@ -46,6 +46,7 @@ soundVolume.disabled = !soundEnabled;
 // Conquistas de exploração: lembra quais Pokémon já foram vistos.
 const VIEWED_KEY = 'pokedexViewedIds';
 let viewedIds = readJSON(VIEWED_KEY, []);
+if (!Array.isArray(viewedIds)) viewedIds = [];
 
 const trackViewed = (id) => {
     if (!viewedIds.includes(id)) {
@@ -165,7 +166,8 @@ const renderPokemon = async (pokemon) => {
         input.value = '';
         searchPokemon = data.id
         playCry(data);
-        trackViewed(data.id);
+        // só conta como visto o que aparece com a Pokédex aberta
+        if (pokedexScreen.classList.contains('active')) trackViewed(data.id);
         if (foundShinyByLuck) unlockAchievement('shiny_luck');
         if (typeof renderPokemonDetails === 'function') renderPokemonDetails(data);
         if (typeof syncPokedexUrl === 'function') syncPokedexUrl();
