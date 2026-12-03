@@ -91,8 +91,8 @@ document.addEventListener('pokedex:langChange', () => {
 const applyTypeBadge = (el, type) => {
     el.innerHTML = getTypeEnergySVG(type);
     el.style.background = getTypeGradient(type);
-    el.title = capitalize(type);
-    el.setAttribute('aria-label', type);
+    el.setAttribute('role', 'img');
+    labelTypeBadge(el, type);
 };
 
 const getSpriteUrl = (data, shiny) => {
@@ -168,6 +168,7 @@ const renderPokemon = async (pokemon) => {
         trackViewed(data.id);
         if (foundShinyByLuck) unlockAchievement('shiny_luck');
         if (typeof renderPokemonDetails === 'function') renderPokemonDetails(data);
+        if (typeof syncPokedexUrl === 'function') syncPokedexUrl();
     } else {
         currentPokemonData = null;
         pokemonImage.src = '';
@@ -222,4 +223,4 @@ soundVolume.addEventListener('input', () => {
 })
 
 
-renderPokemon(searchPokemon);
+renderPokemon(pokemonFromHash() || searchPokemon);

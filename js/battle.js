@@ -24,8 +24,9 @@ const MAX_TEAM_SIZE = 6;
 const BATTLE_WINS_KEY = 'pokedexBattleWins';
 const WIN_STREAK_KEY = 'pokedexWinStreak';
 
-const team1 = { roster: [], activeIndex: 0 };
-const team2 = { roster: [], activeIndex: 0 };
+// version e ready controlam cargas em andamento (ver teams.js)
+const team1 = { key: 'team1', roster: [], activeIndex: 0, version: 0, ready: Promise.resolve() };
+const team2 = { key: 'team2', roster: [], activeIndex: 0, version: 0, ready: Promise.resolve() };
 let battleInProgress = false;
 const typeRelationsCache = {};
 
@@ -137,7 +138,7 @@ const renderFighterCard = (cardEl, fighter) => {
         <img src="${fighter.sprite}" alt="${fighter.name}" class="fighter-sprite">
         <p class="fighter-name">#${fighter.id} ${capitalize(fighter.name)}</p>
         <p class="fighter-types">
-            ${fighter.types.map((type) => `<span class="type-badge" data-type="${type}" title="${capitalize(type)}" aria-label="${type}">${getTypeEnergySVG(type)}</span>`).join('')}
+            ${fighter.types.map((type) => `<span class="type-badge" role="img" data-type="${type}">${getTypeEnergySVG(type)}</span>`).join('')}
         </p>
         <div class="hp-bar-container"><div class="hp-bar"></div></div>
         <p class="hp-text"></p>
@@ -145,6 +146,7 @@ const renderFighterCard = (cardEl, fighter) => {
     cardEl.style.setProperty('--type', getTypeColor(fighter.types[0]));
     cardEl.querySelectorAll('.type-badge').forEach((badge) => {
         badge.style.background = getTypeGradient(badge.dataset.type);
+        labelTypeBadge(badge);
     });
     updateHpBar(fighter, cardEl);
 };
@@ -190,6 +192,8 @@ const addFighterToTeam = async (team, input, card, strip) => {
     const query = input.value.trim();
     if (!query) return;
 
+    await team.ready; // espera o time salvo terminar de carregar
+
     if (team.roster.length >= MAX_TEAM_SIZE) {
         logMessage(t('battle.teamFullWarn', { max: MAX_TEAM_SIZE }));
         return;
@@ -198,13 +202,16 @@ const addFighterToTeam = async (team, input, card, strip) => {
     const wasEmpty = team.roster.length === 0;
     if (wasEmpty) card.innerHTML = `<p class="fighter-placeholder">${t('battle.loadingFighter')}</p>`;
 
+    const { version } = team;
     const fighter = await fetchFighter(query);
+    if (version !== team.version) return; // o time mudou enquanto buscava
     if (!fighter) {
         if (wasEmpty) card.innerHTML = `<p class="fighter-placeholder">${t('battle.notFound')}</p>`;
         return;
     }
 
     team.roster.push(fighter);
+    rememberFighter(team, fighter.id);
     if (wasEmpty) {
         team.activeIndex = 0;
         renderFighterCard(card, fighter);
@@ -226,6 +233,9 @@ fighter2Form.addEventListener('submit', (event) => {
 
 resetTeamsButton.addEventListener('click', () => {
     if (battleInProgress) return;
+    invalidateTeam(team1);
+    invalidateTeam(team2);
+    forgetTeams();
     team1.roster = [];
     team1.activeIndex = 0;
     team2.roster = [];
@@ -249,8 +259,6 @@ resetTeamsButton.addEventListener('click', () => {
 
 // Popula os selects de tipo e geração (as opções de categoria já vêm
 // prontas no HTML, já que a lista é curta e fixa).
-const capitalizeType = (type) => capitalize(type.replace(/-/g, ' '));
-
 const populateFilterSelects = () => {
     battleSides.forEach((side) => {
         const previousType = side.typeSelect.value;
@@ -261,7 +269,7 @@ const populateFilterSelects = () => {
         Object.keys(TYPE_COLORS).forEach((type) => {
             const option = document.createElement('option');
             option.value = type;
-            option.textContent = capitalizeType(type);
+            option.textContent = getTypeName(type);
             side.typeSelect.appendChild(option);
         });
         GENERATIONS.forEach((gen) => {

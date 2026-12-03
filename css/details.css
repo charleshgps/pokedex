@@ -51,8 +51,14 @@
 .weakness-row {
     display: flex;
     flex-wrap: wrap;
-    gap: 10px;
+    gap: 10px 16px;
     padding: 2px;
+}
+
+.weakness-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
 }
 
 .weakness-chip {

@@ -37,6 +37,12 @@ const fetchJSON = async (url) => {
     }
 };
 
+// Pokémon pedido no endereço (#pokedex/25 ou #pokedex/pikachu), ou null.
+const pokemonFromHash = () => {
+    const match = location.hash.match(/^#pokedex\/([a-z0-9-]+)$/i);
+    return match ? match[1].toLowerCase() : null;
+};
+
 const idFromUrl = (url) => Number(url.split('/').filter(Boolean).pop());
 
 // Formata uma data ISO no padrão local (dd/mm/aaaa hh:mm), usado pelo Hall
