@@ -13,6 +13,22 @@ const COLLECTION_REGIONS = [
     { name: 'Paldea', from: 906, to: 1025 },
 ];
 
+// capturados na Captura (ver capture.js)
+const CAPTURED_KEY = 'pokedexCaptured';
+let capturedIds = readJSON(CAPTURED_KEY, []);
+if (!Array.isArray(capturedIds)) capturedIds = [];
+
+const markCaptured = (id) => {
+    if (!capturedIds.includes(id)) {
+        capturedIds.push(id);
+        writeJSON(CAPTURED_KEY, capturedIds);
+    }
+    trackViewed(id);
+    unlockAchievement('first_capture');
+    if (capturedIds.length >= 10) unlockAchievement('capture_10');
+};
+
+const collectionCaptured = document.getElementById('collectionCaptured');
 const collectionTotal = document.getElementById('collectionTotal');
 const collectionGenTabs = document.getElementById('collectionGenTabs');
 const collectionGenCount = document.getElementById('collectionGenCount');
@@ -37,8 +53,11 @@ const collectionCell = (id, seen) => {
             </div>`;
     }
     const name = capitalize(collectionNames.get(id) || '');
+    const captured = capturedIds.includes(id);
+    const mark = captured ? `<span class="ball-mark" role="img" aria-label="${t('capture.mark')}"></span>` : '';
     return `
-        <button type="button" class="dex-cell seen" data-id="${id}">
+        <button type="button" class="dex-cell seen${captured ? ' captured' : ''}" data-id="${id}">
+            ${mark}
             <img src="${spriteById(id)}" alt="" loading="lazy">
             <span>${dexNumber(id)}</span>
             <span class="dex-name">${name}</span>
@@ -51,6 +70,7 @@ const drawCollection = () => {
     const ids = Array.from({ length: region.to - region.from + 1 }, (_, i) => region.from + i);
 
     collectionTotal.textContent = t('collection.total', { seen: seen.size, total: MAX_POKEMON });
+    collectionCaptured.textContent = t('capture.count', { n: capturedIds.length });
     collectionGenCount.textContent = t('collection.region', {
         region: region.name,
         seen: ids.filter((id) => seen.has(id)).length,

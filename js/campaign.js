@@ -11,8 +11,13 @@ const CAMPAIGN_STAGES = [
     { nameKey: 'campaign.stage5Name', team: ['gyarados', 'alakazam', 'gengar', 'dragonite'] },
 ];
 
-const battleModeFreeBtn = document.getElementById('battleModeFree');
-const battleModeCampaignBtn = document.getElementById('battleModeCampaign');
+const battleModeButtons = {
+    free: document.getElementById('battleModeFree'),
+    campaign: document.getElementById('battleModeCampaign'),
+    capture: document.getElementById('battleModeCapture'),
+};
+const capturePanel = document.getElementById('capturePanel');
+const sideTwoName = document.getElementById('sideTwoName');
 const fighter2Controls = document.getElementById('fighter2Controls');
 const fighter2ControlsFilters = document.getElementById('fighter2Controls-filters');
 const campaignPanel = document.getElementById('campaignPanel');
@@ -21,7 +26,6 @@ const campaignRestartButton = document.getElementById('campaignRestart');
 
 const CAMPAIGN_STAGE_KEY = 'pokedexCampaignStage';
 let campaignStageIndex = readJSON(CAMPAIGN_STAGE_KEY, 0);
-let campaignMode = false;
 
 const isCampaignComplete = () => campaignStageIndex >= CAMPAIGN_STAGES.length;
 
@@ -69,22 +73,32 @@ const loadCampaignStage = async (index) => {
     updateFightButtonState();
 };
 
-const setCampaignMode = (on) => {
+// Modos da batalha: Livre, Campanha e Captura. Fora do Livre o Time 2 é
+// emprestado ao modo; o time salvo volta na saída.
+const setBattleMode = (mode) => {
     if (battleInProgress) return; // trocar de adversário no meio da luta quebraria a luta
-    const leaving = campaignMode && !on;
-    campaignMode = on;
-    if (battleModeFreeBtn) battleModeFreeBtn.classList.toggle('active', !on);
-    if (battleModeCampaignBtn) battleModeCampaignBtn.classList.toggle('active', on);
-    if (fighter2Controls) fighter2Controls.hidden = on;
-    if (fighter2ControlsFilters) fighter2ControlsFilters.hidden = on;
-    if (campaignPanel) campaignPanel.hidden = !on;
+    const previous = battleMode;
+    battleMode = mode;
+    Object.entries(battleModeButtons).forEach(([name, button]) => button.classList.toggle('active', name === mode));
+    fighter2Controls.hidden = mode !== 'free';
+    fighter2ControlsFilters.hidden = mode !== 'free';
+    campaignPanel.hidden = mode !== 'campaign';
+    capturePanel.hidden = mode !== 'capture';
+    if (mode !== 'capture') leaveCapture();
+    const sideKey = mode === 'capture' ? 'capture.wildLabel' : 'battle.team2Label';
+    sideTwoName.dataset.i18n = sideKey;
+    sideTwoName.textContent = t(sideKey);
     updateCampaignLabel();
-    if (on && !isCampaignComplete()) loadCampaignStage(campaignStageIndex);
-    if (leaving) restoreTeam(battleSides[1]); // devolve o Time 2 salvo
+
+    if (mode === 'campaign' && !isCampaignComplete()) loadCampaignStage(campaignStageIndex);
+    else if (mode === 'capture') findWild();
+    else if (previous !== 'free') restoreTeam(battleSides[1]); // devolve o Time 2 salvo
+    updateFightButtonState();
 };
 
-if (battleModeFreeBtn) battleModeFreeBtn.addEventListener('click', () => setCampaignMode(false));
-if (battleModeCampaignBtn) battleModeCampaignBtn.addEventListener('click', () => setCampaignMode(true));
+Object.entries(battleModeButtons).forEach(([name, button]) => {
+    button.addEventListener('click', () => setBattleMode(name));
+});
 
 if (campaignRestartButton) {
     campaignRestartButton.addEventListener('click', () => {
@@ -97,7 +111,7 @@ if (campaignRestartButton) {
 }
 
 document.addEventListener('pokedex:battleEnd', (event) => {
-    if (!campaignMode || isCampaignComplete()) return;
+    if (battleMode !== 'campaign' || isCampaignComplete()) return;
 
     if (event.detail.winnerIsTeam1) {
         campaignStageIndex += 1;
@@ -118,7 +132,7 @@ document.addEventListener('pokedex:battleEnd', (event) => {
 // Se o usuário resetar os times enquanto está na campanha, recarrega o
 // estágio atual em vez de deixar o time 2 vazio.
 document.addEventListener('pokedex:teamsReset', () => {
-    if (campaignMode && !isCampaignComplete()) loadCampaignStage(campaignStageIndex);
+    if (battleMode === 'campaign' && !isCampaignComplete()) loadCampaignStage(campaignStageIndex);
 });
 
 document.addEventListener('pokedex:langChange', updateCampaignLabel);

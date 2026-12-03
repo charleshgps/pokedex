@@ -1,0 +1,62 @@
+/* Captura e duelo. */
+.capture-panel .field {
+    flex: 1 1 150px;
+    min-width: 0;
+}
+
+.capture-panel > p {
+    flex-basis: 100%;
+}
+
+.battle-screen.playing .capture-panel .field {
+    display: none;
+}
+
+.ball-mark {
+    display: inline-block;
+    flex-shrink: 0;
+    width: 22px;
+    height: 22px;
+    background:
+        radial-gradient(circle, #fff 0 3px, var(--ink) 3.5px 5px, transparent 5.5px),
+        linear-gradient(#d0103a 0 43%, var(--ink) 43% 57%, #fff 57%);
+    border: 2px solid var(--ink);
+    border-radius: 50%;
+}
+
+.ball-btn {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 4px 10px;
+}
+
+.ball-info {
+    font-weight: 600;
+}
+
+.dex-cell.captured {
+    position: relative;
+}
+
+.dex-cell .ball-mark {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    width: 18px;
+    height: 18px;
+}
+
+/* a cor da faixa diz de quem é a vez */
+.play-prompt.duel-side-1 {
+    border-bottom: 8px solid #2f6fe0;
+}
+
+.play-prompt.duel-side-2 {
+    border-bottom: 8px solid #e0392f;
+}
+
+.play-prompt.handoff {
+    padding: 28px 12px;
+}

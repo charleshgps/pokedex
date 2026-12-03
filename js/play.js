@@ -3,7 +3,7 @@
 
 const BATTLE_STYLE_KEY = 'pokedexBattleStyle';
 const DIFFICULTY_KEY = 'pokedexDifficulty';
-const STYLES = ['auto', 'play'];
+const STYLES = ['auto', 'play', 'duel'];
 const LEVELS = ['easy', 'medium', 'hard'];
 const MEDIUM_BEST_CHANCE = 0.75;
 const TURN_PAUSE = 700;
@@ -21,18 +21,36 @@ const battleScreenEl = document.getElementById('battleScreen');
 const playPanel = document.getElementById('playPanel');
 const difficultyRow = document.getElementById('difficultyRow');
 const difficultyDesc = document.getElementById('difficultyDesc');
-const styleButtons = { auto: document.getElementById('battleStyleAuto'), play: document.getElementById('battleStylePlay') };
+const styleRow = document.getElementById('styleRow');
+const styleButtons = {
+    auto: document.getElementById('battleStyleAuto'),
+    play: document.getElementById('battleStylePlay'),
+    duel: document.getElementById('battleStyleDuel'),
+};
 const levelButtons = Object.fromEntries(LEVELS.map((level) => [level, document.getElementById(`level-${level}`)]));
 
+// Captura é sempre jogada, e o duelo só existe no modo Livre.
+const effectiveStyle = () => {
+    if (battleMode === 'capture') return 'play';
+    if (battleMode === 'campaign' && battleStyle === 'duel') return 'play';
+    return battleStyle;
+};
+
 const refreshBattleSetup = () => {
+    const style = effectiveStyle();
     const mark = (button, active) => {
         button.classList.toggle('active', active);
         button.setAttribute('aria-pressed', String(active));
         button.disabled = battleInProgress; // não muda no meio da luta
     };
-    STYLES.forEach((style) => mark(styleButtons[style], style === battleStyle));
+    STYLES.forEach((name) => mark(styleButtons[name], name === style));
+    styleButtons.duel.hidden = battleMode !== 'free';
+    styleRow.hidden = battleMode === 'capture';
     LEVELS.forEach((level) => mark(levelButtons[level], level === difficulty));
-    difficultyRow.hidden = battleStyle !== 'play';
+    difficultyRow.hidden = style !== 'play';
+    const fightKey = battleMode === 'capture' ? 'capture.start' : 'battle.fight';
+    fightButton.dataset.i18n = fightKey;
+    fightButton.textContent = t(fightKey);
     difficultyDesc.textContent = t(`battle.${difficulty}Desc`);
 };
 
@@ -94,9 +112,9 @@ const chooseFoeAction = () => {
     return { type: 'move', move: useBest ? best : pickMove(foe) };
 };
 
-const moveButton = (move, index, foe) => {
+const moveButton = (move, index, foe, showHint) => {
     let hint = '';
-    if (difficulty !== 'hard' && play.typesReady) {
+    if (showHint) {
         const multiplier = effectOf(move.type, foe.types);
         let key = '';
         if (multiplier === 0) key = 'play.immune';
@@ -115,33 +133,49 @@ const moveButton = (move, index, foe) => {
         </button>`;
 };
 
+const movesHtml = (side, opponent, showHint) => {
+    const foe = getActive(opponent.team);
+    return `<div class="move-grid">${movesOf(getActive(side.team)).map((move, i) => moveButton(move, i, foe, showHint)).join('')}</div>`;
+};
+
+const benchHtml = (side) => {
+    const bench = side.team.roster
+        .map((fighter, index) => ({ fighter, index }))
+        .filter(({ fighter }) => fighter !== getActive(side.team) && fighter.currentHp > 0);
+    if (bench.length === 0) return '';
+    return `
+        <div class="switch-row">
+            <span>${t('play.switch')}</span>
+            ${bench.map(({ fighter, index }) => `
+                <button type="button" class="key key-plain key-small switch-btn" data-index="${index}" aria-label="${t('play.switchTo', { name: capitalize(fighter.name) })}">
+                    <img src="${fighter.sprite || ''}" alt=""> ${capitalize(fighter.name)}
+                </button>`).join('')}
+        </div>`;
+};
+
+const renderSoloPanel = () => {
+    const you = getActive(play.you.team);
+    const capturing = play.kind === 'capture';
+    const turnControls = play.mustChoose ? '' : `
+        ${movesHtml(play.you, play.foe, difficulty !== 'hard' && play.typesReady)}
+        ${capturing ? ballButton() : ''}`;
+
+    playPanel.innerHTML = `
+        <p class="play-prompt">${t(play.mustChoose ? 'play.mustChoose' : 'play.prompt', { name: capitalize(you.name) })}</p>
+        ${turnControls}
+        ${benchHtml(play.you)}
+        <button type="button" class="key key-small" id="playForfeit">${t(capturing ? 'capture.flee' : 'play.forfeit')}</button>`;
+};
+
 const renderPlayPanel = () => {
     playPanel.hidden = !play;
     if (!play) {
         playPanel.innerHTML = '';
         return;
     }
-    const you = getActive(play.you.team);
-    const foe = getActive(play.foe.team);
     playPanel.classList.toggle('play-busy', play.busy);
-
-    const bench = play.you.team.roster
-        .map((fighter, index) => ({ fighter, index }))
-        .filter(({ fighter }) => fighter !== you && fighter.currentHp > 0);
-
-    playPanel.innerHTML = `
-        <p class="play-prompt">${t(play.mustChoose ? 'play.mustChoose' : 'play.prompt', { name: capitalize(you.name) })}</p>
-        ${play.mustChoose ? '' : `<div class="move-grid">${movesOf(you).map((move, i) => moveButton(move, i, foe)).join('')}</div>`}
-        ${bench.length === 0 ? '' : `
-            <div class="switch-row">
-                <span>${t('play.switch')}</span>
-                ${bench.map(({ fighter, index }) => `
-                    <button type="button" class="key key-plain key-small switch-btn" data-index="${index}" aria-label="${t('play.switchTo', { name: capitalize(fighter.name) })}">
-                        <img src="${fighter.sprite || ''}" alt=""> ${capitalize(fighter.name)}
-                    </button>`).join('')}
-            </div>`}
-        <button type="button" class="key key-small" id="playForfeit">${t('play.forfeit')}</button>`;
-
+    if (play.kind === 'duel') renderDuelPanel();
+    else renderSoloPanel();
     if (play.busy) playPanel.querySelectorAll('button').forEach((button) => { button.disabled = true; });
 };
 
@@ -153,7 +187,12 @@ const sendOut = (side, index) => {
     logMessage(t('battle.log.switch', { label: side.label, name: capitalize(fighter.name) }));
 };
 
-const finishPlay = (winner, loser) => {
+// reason só importa na captura, que não tem vencedor
+const finishPlay = (winner, loser, reason) => {
+    if (play.kind === 'capture') {
+        finishCapture(reason);
+        return;
+    }
     const youWon = winner === play.you;
     play = null;
     battleScreenEl.classList.remove('playing');
@@ -188,6 +227,7 @@ const playTurn = async (action) => {
     const yourMove = action.type === 'move' ? movesOf(getActive(you.team))[action.index] : null;
     if (action.type === 'switch') sendOut(you, action.index);
     if (foeAction.type === 'switch') sendOut(foe, foeAction.index);
+    if (action.type === 'ball' && throwBall()) return; // a bola vem antes do ataque
 
     const attacks = [];
     if (yourMove) attacks.push({ side: you, target: foe, move: yourMove });
@@ -201,12 +241,12 @@ const playTurn = async (action) => {
     }
 
     if (!advanceIfFainted(foe)) {
-        finishPlay(you, foe);
+        finishPlay(you, foe, 'fainted');
         return;
     }
     if (getActive(you.team).currentHp <= 0) {
         if (!you.team.roster.some((f) => f.currentHp > 0)) {
-            finishPlay(foe, you);
+            finishPlay(foe, you, 'defeated');
             return;
         }
         play.mustChoose = true;
@@ -217,8 +257,18 @@ const playTurn = async (action) => {
 
 const startPlayBattle = async () => {
     if (battleInProgress || team1.roster.length === 0 || team2.roster.length === 0) return;
+    const capturing = battleMode === 'capture';
+    if (capturing && !captureReady()) return;
     const { sideA, sideB } = prepareBattle();
-    play = { you: sideA, foe: sideB, busy: true, mustChoose: false, typesReady: false, foeJustSwitched: false };
+    play = {
+        kind: capturing ? 'capture' : 'solo',
+        balls: BALLS_PER_ENCOUNTER,
+        you: sideA, foe: sideB, busy: true, mustChoose: false, typesReady: false, foeJustSwitched: false,
+    };
+    if (capturing) { // não é "time contra time"
+        battleLog.innerHTML = '';
+        logMessage(t('capture.appeared', { name: capitalize(getActive(team2).name) }));
+    }
     battleScreenEl.classList.add('playing');
     renderPlayPanel();
     battleArena.scrollIntoView({ block: 'start' });
@@ -232,12 +282,17 @@ const startPlayBattle = async () => {
 playPanel.addEventListener('click', (event) => {
     const button = event.target.closest('button');
     if (!button || !play || play.busy) return;
-    if (button.id === 'playForfeit') {
-        logMessage(t('play.forfeitLog'));
-        finishPlay(play.foe, play.you);
+    if (play.kind === 'duel') {
+        duelClick(button);
         return;
     }
-    const type = button.classList.contains('move-btn') ? 'move' : 'switch';
+    if (button.id === 'playForfeit') {
+        if (play.kind === 'solo') logMessage(t('play.forfeitLog'));
+        finishPlay(play.foe, play.you, 'fled');
+        return;
+    }
+    let type = button.classList.contains('move-btn') ? 'move' : 'switch';
+    if (button.id === 'playBall') type = 'ball';
     playTurn({ type, index: Number(button.dataset.index) });
 });
 

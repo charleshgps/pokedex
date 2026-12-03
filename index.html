@@ -23,6 +23,7 @@
     <link rel="stylesheet" href="./css/collection.css">
     <link rel="stylesheet" href="./css/compare.css">
     <link rel="stylesheet" href="./css/play.css">
+    <link rel="stylesheet" href="./css/capture.css">
     <!-- SCRIPT -->
     <script defer src="./js/utils.js"></script>
     <script defer src="./js/icons.js"></script>
@@ -41,6 +42,8 @@
     <script defer src="./js/hall-of-fame.js"></script>
     <script defer src="./js/quiz.js"></script>
     <script defer src="./js/collection.js"></script>
+    <script defer src="./js/capture.js"></script>
+    <script defer src="./js/duel.js"></script>
     <script defer src="./js/compare.js"></script>
     <script defer src="./js/navigation.js"></script>
     <script defer src="./js/pwa-register.js"></script>
@@ -159,6 +162,7 @@
             <div class="tabs">
                 <button type="button" class="tab mode-tab active" id="battleModeFree" data-i18n="battle.modeFree">Livre</button>
                 <button type="button" class="tab mode-tab" id="battleModeCampaign" data-i18n="battle.modeCampaign">Campanha</button>
+                <button type="button" class="tab mode-tab" id="battleModeCapture" data-i18n="battle.modeCapture">Captura</button>
             </div>
 
             <section class="bezel battle-arena" id="battleArena">
@@ -168,6 +172,12 @@
                 <div class="readout campaign-panel" id="campaignPanel" hidden>
                     <p class="campaign-stage-label" id="campaignStageLabel"></p>
                     <button type="button" class="key key-small" id="campaignRestart" data-i18n="campaign.restart">Reiniciar campanha</button>
+                </div>
+
+                <div class="readout campaign-panel capture-panel" id="capturePanel" hidden>
+                    <p id="captureCount"></p>
+                    <select class="field" id="captureGen" data-i18n-label="battle.genFilter" aria-label="Geração"></select>
+                    <button type="button" class="key key-small" id="captureSearch" data-i18n="capture.search">Procurar outro</button>
                 </div>
 
                 <div class="fighters-row">
@@ -205,7 +215,7 @@
                     <span class="vs-badge" aria-hidden="true">VS</span>
 
                     <div class="fighter-picker side-two">
-                        <h3 class="side-name" data-i18n="battle.team2Label">Time 2</h3>
+                        <h3 class="side-name" id="sideTwoName" data-i18n="battle.team2Label">Time 2</h3>
                         <div class="fighter-card habitat" id="fighter2Card">
                             <p class="fighter-placeholder" data-i18n="battle.placeholder">Time vazio</p>
                         </div>
@@ -242,10 +252,13 @@
             <div class="readout team-analysis" id="teamAnalysis" aria-live="polite" hidden></div>
 
             <div class="battle-setup">
-                <span class="setup-label" data-i18n="battle.styleLabel">Como lutar</span>
-                <div class="tabs">
-                    <button type="button" class="tab" id="battleStyleAuto" data-i18n="battle.styleAuto">Automática</button>
-                    <button type="button" class="tab" id="battleStylePlay" data-i18n="battle.stylePlay">Eu jogo</button>
+                <div class="difficulty-row" id="styleRow">
+                    <span class="setup-label" data-i18n="battle.styleLabel">Como lutar</span>
+                    <div class="tabs">
+                        <button type="button" class="tab" id="battleStyleAuto" data-i18n="battle.styleAuto">Automática</button>
+                        <button type="button" class="tab" id="battleStylePlay" data-i18n="battle.stylePlay">Eu jogo</button>
+                        <button type="button" class="tab" id="battleStyleDuel" data-i18n="battle.styleDuel">Duelo</button>
+                    </div>
                 </div>
                 <div class="difficulty-row" id="difficultyRow" hidden>
                     <span class="setup-label" data-i18n="battle.difficultyLabel">Dificuldade</span>
@@ -337,6 +350,7 @@
             <div class="bezel">
                 <h2 class="screen-title" data-i18n="collection.title">Minha coleção</h2>
                 <p class="screen-hint" id="collectionTotal"></p>
+                <p class="screen-hint" id="collectionCaptured"></p>
                 <p class="screen-hint" id="collectionGenCount"></p>
                 <div class="collection-error" id="collectionError" hidden>
                     <p data-i18n="collection.error">Não foi possível carregar os nomes.</p>

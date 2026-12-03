@@ -28,6 +28,7 @@ const WIN_STREAK_KEY = 'pokedexWinStreak';
 const team1 = { key: 'team1', roster: [], activeIndex: 0, version: 0, ready: Promise.resolve() };
 const team2 = { key: 'team2', roster: [], activeIndex: 0, version: 0, ready: Promise.resolve() };
 let battleInProgress = false;
+let battleMode = 'free'; // free, campaign ou capture (ver campaign.js)
 const typeRelationsCache = {};
 
 // Um lado de cada vez: time, elementos do card/roster e os controles de
@@ -184,7 +185,8 @@ const logMessage = (text, className = '') => {
 };
 
 const updateFightButtonState = () => {
-    fightButton.disabled = battleInProgress || team1.roster.length === 0 || team2.roster.length === 0;
+    fightButton.disabled = battleInProgress || team1.roster.length === 0 || team2.roster.length === 0
+        || (battleMode === 'capture' && !captureReady());
     if (typeof refreshBattleSetup === 'function') refreshBattleSetup();
 };
 
@@ -425,14 +427,14 @@ const recordBattleWin = (winnerFighterName) => {
 
 // record: false quando a derrota é de quem está jogando — não vale conquista
 // nem Hall da Fama.
-const endBattle = (winningSide, losingSide, { record = true } = {}) => {
+const endBattle = (winningSide, losingSide, { record = true, achievements = true } = {}) => {
     const winner = getActive(winningSide.team);
     const loser = getActive(losingSide.team);
     const winnerName = capitalize(winner.name);
     logMessage(t('battle.log.win', { label: winningSide.label, name: winnerName }));
     if (record) {
         spawnConfetti();
-        recordBattleWin(winnerName);
+        if (achievements) recordBattleWin(winnerName);
         if (typeof addHallOfFameEntry === 'function') addHallOfFameEntry(winner, loser);
     }
     battleInProgress = false;
@@ -515,4 +517,7 @@ const runBattle = async () => {
     updateFightButtonState();
 };
 
-fightButton.addEventListener('click', () => (battleStyle === 'play' ? startPlayBattle() : runBattle()));
+fightButton.addEventListener('click', () => {
+    const start = { auto: runBattle, play: startPlayBattle, duel: startDuel };
+    start[effectiveStyle()]();
+});
