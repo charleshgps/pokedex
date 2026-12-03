@@ -134,11 +134,13 @@ const renderWeaknesses = async (types, requestId) => {
     const group = (predicate) => Object.entries(multipliers)
         .filter(([, mult]) => predicate(mult))
         .map(([type]) => type)
-        .sort((a, b) => a.localeCompare(b));
+        .sort((a, b) => getTypeName(a).localeCompare(getTypeName(b)));
 
+    // o nome vem escrito ao lado, então o símbolo é só decoração
     const renderChip = (type) => `
-        <span class="weakness-chip" style="background:${getTypeGradient(type)}" title="${capitalize(type)}">
-            ${getTypeEnergySVG(type)}
+        <span class="weakness-item">
+            <span class="weakness-chip" style="background:${getTypeGradient(type)}" aria-hidden="true">${getTypeEnergySVG(type)}</span>
+            ${getTypeName(type)}
         </span>`;
 
     if (requestId !== detailsRequestId) return; // um Pokémon mais novo já foi carregado

@@ -77,3 +77,18 @@ const getTypeEnergySVG = (type) => {
     const glyph = TYPE_ICON_PATHS[type] || TYPE_ICON_PATHS.normal;
     return `<svg viewBox="0 0 24 24" fill="currentColor" class="type-energy-svg">${glyph}</svg>`;
 };
+
+// Nome do tipo no idioma atual.
+const getTypeName = (type) => t(`type.${type}`);
+
+// Dá nome a um símbolo de tipo. data-type permite retraduzir os que já estão
+// na tela quando o idioma muda.
+const labelTypeBadge = (el, type = el.dataset.type) => {
+    el.dataset.type = type;
+    el.title = getTypeName(type);
+    el.setAttribute('aria-label', getTypeName(type));
+};
+
+document.addEventListener('pokedex:langChange', () => {
+    document.querySelectorAll('.pokemon_types [data-type], .type-badge[data-type]').forEach((el) => labelTypeBadge(el));
+});

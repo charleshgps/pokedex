@@ -46,6 +46,7 @@ const loadCampaignStage = async (index) => {
     const stage = CAMPAIGN_STAGES[index];
     if (!stage || battleInProgress) return;
 
+    const version = invalidateTeam(team2);
     team2.roster = [];
     team2.activeIndex = 0;
     fighter2Card.innerHTML = `<p class="fighter-placeholder">${t('battle.loadingFighter')}</p>`;
@@ -53,13 +54,15 @@ const loadCampaignStage = async (index) => {
     roster2Strip.innerHTML = '';
     updateFightButtonState();
 
+    const opponents = [];
     for (const name of stage.team) {
         const fighter = await fetchFighter(name);
-        if (fighter) team2.roster.push(fighter);
+        if (version !== team2.version) return; // saiu da campanha ou recarregou
+        if (fighter) opponents.push(fighter);
     }
 
+    team2.roster = opponents;
     if (team2.roster.length > 0) {
-        team2.activeIndex = 0;
         renderFighterCard(fighter2Card, team2.roster[0]);
         renderRosterStrip(roster2Strip, team2);
     }
@@ -67,6 +70,8 @@ const loadCampaignStage = async (index) => {
 };
 
 const setCampaignMode = (on) => {
+    if (battleInProgress) return; // trocar de adversário no meio da luta quebraria a luta
+    const leaving = campaignMode && !on;
     campaignMode = on;
     if (battleModeFreeBtn) battleModeFreeBtn.classList.toggle('active', !on);
     if (battleModeCampaignBtn) battleModeCampaignBtn.classList.toggle('active', on);
@@ -75,6 +80,7 @@ const setCampaignMode = (on) => {
     if (campaignPanel) campaignPanel.hidden = !on;
     updateCampaignLabel();
     if (on && !isCampaignComplete()) loadCampaignStage(campaignStageIndex);
+    if (leaving) restoreTeam(battleSides[1]); // devolve o Time 2 salvo
 };
 
 if (battleModeFreeBtn) battleModeFreeBtn.addEventListener('click', () => setCampaignMode(false));
