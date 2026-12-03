@@ -118,14 +118,6 @@ const playCry = (data) => {
     }
 };
 
-const fetchPokemon = async (pokemon) => {
-    const APIResponse = await fetch(`https://pokeapi.co/api/v2/pokemon/${pokemon}`);
-    if (APIResponse.status == 200) {
-        const data = await APIResponse.json();
-        return data;
-    }
-}
-
 const renderPokemon = async (pokemon) => {
     const currentRequest = ++requestId;
     showName('', 'pokedex.loadingName');
@@ -135,7 +127,7 @@ const renderPokemon = async (pokemon) => {
 
     let data;
     try {
-        data = await fetchPokemon(pokemon);
+        data = await fetchPokemonData(pokemon);
     } catch (error) {
         data = null;
     }

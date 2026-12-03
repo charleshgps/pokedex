@@ -110,9 +110,8 @@ const fetchFighterMoves = async (data) => {
 };
 
 const fetchFighter = async (query) => {
-    const APIResponse = await fetch(`https://pokeapi.co/api/v2/pokemon/${String(query).trim().toLowerCase()}`);
-    if (APIResponse.status !== 200) return null;
-    const data = await APIResponse.json();
+    const data = await fetchPokemonData(query);
+    if (!data) return null;
     const moves = await fetchFighterMoves(data);
     const maxHp = data.stats[0].base_stat * HP_MULTIPLIER;
     return {

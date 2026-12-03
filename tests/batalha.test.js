@@ -1,7 +1,7 @@
 const { suite } = require('./support/harness');
 const { F, M, setTeams, start, turn, hp, log } = require('./support/battle');
 
-// o nome da espécie nem sempre é o nome do Pokémon (deoxys x deoxys-normal)
+// o nome da espécie nem sempre é o nome do Pokémon (deoxys x deoxys-normal): o app usa o curto
 const randomPicks = async ({ p, w, roster, eq, U }, filters, species) => {
     await p.goto(U + '#batalha');
     for (const [field, value] of Object.entries(filters)) await p.selectOption(`#fighter1${field}`, value);
@@ -100,10 +100,10 @@ test('filtros combinados e categoria comum tratam quem tem formas', async ({ p, 
     const r = await p.evaluate(async () => {
         const has = async (filters, id) => (await getFilteredCandidates(filters)).some((c) => c.name === id);
         return [
-            await has({ type: 'ghost', gen: '4' }, 'giratina-altered'),
-            await has({ type: 'dragon', category: 'legendary' }, 'giratina-altered'),
-            await has({ category: 'normal' }, 'giratina-altered'),
-            await has({ category: 'normal' }, 'toxtricity-amped'),
+            await has({ type: 'ghost', gen: '4' }, 'giratina'),
+            await has({ type: 'dragon', category: 'legendary' }, 'giratina'),
+            await has({ category: 'normal' }, 'giratina'),
+            await has({ category: 'normal' }, 'toxtricity'),
             await has({ type: 'fire' }, 'charizard-mega-x'),
         ];
     });
