@@ -1,6 +1,21 @@
 const { suite } = require('./support/harness');
 const { F, M, setTeams, start, turn, hp, log } = require('./support/battle');
 
+// o nome da espécie nem sempre é o nome do Pokémon (deoxys x deoxys-normal)
+const randomPicks = async ({ p, w, roster, eq, U }, filters, species) => {
+    await p.goto(U + '#batalha');
+    for (const [field, value] of Object.entries(filters)) await p.selectOption(`#fighter1${field}`, value);
+    await p.evaluate(async (species) => {
+        const list = await getFilteredCandidates(currentFilters(battleSides[0]));
+        const index = list.findIndex((c) => c.name === species || c.name.startsWith(`${species}-`));
+        if (index < 0) throw new Error(`${species} fora da lista`);
+        Math.random = () => (index + 0.5) / list.length;
+    }, species);
+    await p.click('#fighter1Random');
+    await w(() => document.querySelectorAll('#roster1Strip img').length === 1);
+    eq((await roster(1))[0].startsWith(species), true, 'sorteado');
+};
+
 suite('Batalha jogável e análise do time', (test) => {
   test('padrão é automática; escolhas ficam salvas', async ({p,eq,U}) => {
     await p.goto(U+'#batalha'); eq(await p.getAttribute('#battleStyleAuto','aria-pressed'),'true','auto'); eq(await p.isVisible('#difficultyRow'),false,'escondida');
@@ -74,4 +89,23 @@ suite('Batalha jogável e análise do time', (test) => {
   test('análise: falha oferece tentar de novo', async ({p,w,eq,U}) => {
     await p.route('**/api/v2/type/**',r=>r.abort()); await setTeams(p,U,[F('a',['fire'])],[F('b',['water'])]); await p.click('#analyze1'); await w(()=>document.querySelector('#analysisRetry'));
     await p.unroute('**/api/v2/type/**'); await p.click('#analysisRetry'); await w(()=>document.querySelector('#teamAnalysis .threat-row')); });
+test('aleatório por geração carrega quem tem formas (Deoxys)', async (ctx) => {
+    await randomPicks(ctx, { Gen: '3' }, 'deoxys'); });
+test('aleatório entre lendários carrega quem tem formas (Giratina)', async (ctx) => {
+    await randomPicks(ctx, { Category: 'legendary' }, 'giratina'); });
+test('aleatório entre míticos carrega quem tem formas (Shaymin)', async (ctx) => {
+    await randomPicks(ctx, { Category: 'mythical' }, 'shaymin'); });
+test('filtros combinados e categoria comum tratam quem tem formas', async ({ p, eq, U }) => {
+    await p.goto(U + '#batalha');
+    const r = await p.evaluate(async () => {
+        const has = async (filters, id) => (await getFilteredCandidates(filters)).some((c) => c.name === id);
+        return [
+            await has({ type: 'ghost', gen: '4' }, 'giratina-altered'),
+            await has({ type: 'dragon', category: 'legendary' }, 'giratina-altered'),
+            await has({ category: 'normal' }, 'giratina-altered'),
+            await has({ category: 'normal' }, 'toxtricity-amped'),
+            await has({ type: 'fire' }, 'charizard-mega-x'),
+        ];
+    });
+    eq(r, [true, true, false, true, true], 'listas'); });
 });
