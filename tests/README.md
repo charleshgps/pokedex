@@ -15,6 +15,11 @@ npm test
 Um arquivo só: `node --test batalha.test.js`.
 Um teste pelo nome: `node --test --test-name-pattern="meia-noite" pokemon-do-dia.test.js`.
 
+## No GitHub
+
+O workflow `.github/workflows/testes.yml` roda tudo em cada pull request e em cada envio para a `main`.
+Se falhar, as imagens das telas ficam anexadas à execução por 7 dias (artefato `telas`).
+
 ## Arquivos
 
 | Arquivo | O que cobre |

@@ -1,0 +1,47 @@
+name: Testes
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# um envio novo na mesma branch cancela a execução anterior
+concurrency:
+  group: testes-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  testes:
+    name: Testes de navegador
+    runs-on: ubuntu-latest # já vem com o Google Chrome
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: tests
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: tests/package-lock.json
+
+      - run: npm ci
+
+      - run: npm test
+        env:
+          SCREENSHOTS: ${{ runner.temp }}/telas
+
+      - name: Guardar imagens das telas quando falhar
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: telas
+          path: ${{ runner.temp }}/telas
+          if-no-files-found: ignore
+          retention-days: 7
