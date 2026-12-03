@@ -1,6 +1,17 @@
 /* Coleção: o mesmo estojo escuro das conquistas, agora com um encaixe por número. */
-.collection-tabs .tab {
-    flex: 1 1 72px;
+.collection-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+}
+
+@media (min-width: 900px) {
+    .collection-tabs {
+        grid-template-columns: repeat(9, 1fr);
+    }
+
+    .collection-tabs .tab {
+        padding-inline: 4px;
+    }
 }
 
 .collection-grid {
@@ -51,6 +62,24 @@
 
 .dex-cell.unseen img {
     filter: brightness(0);
+}
+
+@media (max-width: 380px) {
+    .collection-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 6px;
+        padding: 6px;
+    }
+
+    .dex-cell {
+        padding-inline: 1px;
+        font-size: 0.75rem;
+    }
+
+    .dex-cell img {
+        width: 56px;
+        height: 56px;
+    }
 }
 
 .collection-error {

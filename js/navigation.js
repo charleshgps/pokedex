@@ -9,6 +9,7 @@ const screens = {
     achievements: document.getElementById('achievementsScreen'),
     hallOfFame: document.getElementById('hallOfFameScreen'),
     collection: document.getElementById('collectionScreen'),
+    compare: document.getElementById('compareScreen'),
 };
 
 // Cada tela tem um endereço no hash, pra o "voltar" do navegador/celular
@@ -22,6 +23,7 @@ const SCREEN_HASHES = {
     achievements: 'conquistas',
     hallOfFame: 'hall',
     collection: 'colecao',
+    compare: 'comparar',
 };
 
 let activeScreen = 'menu';
@@ -55,6 +57,7 @@ const onEnterScreen = {
         }
     },
     collection: () => renderCollectionScreen(),
+    compare: (params) => enterCompare(params),
     battle: () => restoreSavedTeams(),
     quiz: () => {
         if (quizMode === 'timed') {
@@ -97,6 +100,9 @@ document.getElementById('goPokedex').addEventListener('click', () => navigate('p
 document.getElementById('goBattle').addEventListener('click', () => navigate('battle'));
 document.getElementById('goAchievements').addEventListener('click', () => navigate('achievements'));
 document.getElementById('goHallOfFame').addEventListener('click', () => navigate('hallOfFame'));
+document.getElementById('btnCompare').addEventListener('click', () => {
+    if (currentPokemonData) openRoute(`${SCREEN_HASHES.compare}/${currentPokemonData.id}`);
+});
 document.getElementById('goCollection').addEventListener('click', () => navigate('collection'));
 document.getElementById('goQuiz').addEventListener('click', () => navigate('quiz'));
 
