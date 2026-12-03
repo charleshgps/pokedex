@@ -68,6 +68,14 @@
     color: #1d1a2b;
 }
 
+/* o desafio de hoje ocupa a linha inteira, acima das outras teclas */
+.menu-buttons .menu-btn-daily {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    min-height: 56px;
+    background: #6b3a8f;
+}
+
 .menu-btn-collection {
     background: #1f6b46;
 }

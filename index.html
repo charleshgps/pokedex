@@ -24,6 +24,7 @@
     <link rel="stylesheet" href="./css/compare.css">
     <link rel="stylesheet" href="./css/play.css">
     <link rel="stylesheet" href="./css/capture.css">
+    <link rel="stylesheet" href="./css/daily.css">
     <!-- SCRIPT -->
     <script defer src="./js/utils.js"></script>
     <script defer src="./js/icons.js"></script>
@@ -45,6 +46,7 @@
     <script defer src="./js/capture.js"></script>
     <script defer src="./js/duel.js"></script>
     <script defer src="./js/compare.js"></script>
+    <script defer src="./js/daily.js"></script>
     <script defer src="./js/navigation.js"></script>
     <script defer src="./js/pwa-register.js"></script>
     <title>Pokédex</title>
@@ -68,6 +70,7 @@
             </div>
 
             <nav class="menu-buttons">
+                <button type="button" class="key menu-btn menu-btn-daily" id="goDaily" data-icon="calendar"><span data-i18n="menu.daily">Pokémon do dia</span></button>
                 <button type="button" class="key menu-btn menu-btn-pokedex" id="goPokedex" data-icon="book"><span data-i18n="menu.pokedex">Pokédex</span></button>
                 <button type="button" class="key menu-btn menu-btn-collection" id="goCollection" data-icon="folder"><span data-i18n="menu.collection">Coleção</span></button>
                 <button type="button" class="key menu-btn menu-btn-battle" id="goBattle" data-icon="swords"><span data-i18n="menu.battle">Batalha</span></button>
@@ -391,6 +394,47 @@
             <div class="readout compare-stats" id="compareStats" hidden></div>
 
             <div class="bezel compare-advantage" id="compareAdvantage" aria-live="polite" hidden></div>
+        </div>
+    </section>
+
+    <section class="screen daily-screen" id="dailyScreen">
+        <div class="device device-medium">
+            <header class="device-top">
+                <span class="lens" aria-hidden="true"></span>
+                <span class="leds" aria-hidden="true"><i></i><i></i><i></i></span>
+                <button type="button" class="key key-small device-top-end" data-back data-icon="back"><span data-i18n="common.backMenu">Menu</span></button>
+            </header>
+
+            <div class="bezel">
+                <h2 class="screen-title" data-i18n="daily.title">Pokémon do dia</h2>
+                <p class="screen-hint" id="dailyStatus" aria-live="polite"></p>
+                <div class="daily-stage habitat" id="dailyStage"></div>
+            </div>
+
+            <button type="button" class="key key-plain" id="dailyCry" data-icon="soundOn" hidden><span data-i18n="daily.cry">Ouvir o grito</span></button>
+
+            <form class="daily-form" id="dailyForm">
+                <input type="search" class="field" id="dailyInput" list="dailyList" data-i18n-placeholder="battle.addPlaceholder" data-i18n-label="daily.input" placeholder="Pokémon" aria-label="Nome do Pokémon" autocomplete="off" required disabled>
+                <datalist id="dailyList"></datalist>
+                <button type="submit" class="key key-yellow" data-i18n="daily.guess" disabled>Chutar</button>
+            </form>
+
+            <p class="daily-message" id="dailyMessage" aria-live="polite"></p>
+
+            <div class="daily-error" id="dailyError" hidden>
+                <p data-i18n="daily.loadError">Não foi possível carregar o desafio de hoje.</p>
+                <button type="button" class="key key-small" id="dailyRetry" data-i18n="collection.retry">Tentar de novo</button>
+            </div>
+
+            <ol class="readout daily-guesses" id="dailyGuesses" hidden></ol>
+
+            <div class="bezel daily-result" id="dailyResult" hidden>
+                <p id="dailyStreak"></p>
+                <p id="dailyNext"></p>
+                <pre class="daily-share" id="dailyShare"></pre>
+                <button type="button" class="key key-yellow" id="dailyCopy" data-i18n="daily.copy">Copiar resultado</button>
+                <p id="dailyCopyMessage" aria-live="polite"></p>
+            </div>
         </div>
     </section>
 
