@@ -1,0 +1,107 @@
+/* Comparar: dois cenários lado a lado e o visor com barras espelhadas. */
+.compare-sides {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.compare-side {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+}
+
+.compare-side .fighter-card {
+    flex: 1;
+}
+
+.compare-side form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.compare-side .field {
+    flex: none;
+}
+
+.compare-types {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+}
+
+.compare-type {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 8px 2px 4px;
+    background: var(--field);
+    border-radius: 18px;
+}
+
+.compare-stats {
+    display: grid;
+    gap: 10px;
+}
+
+/* valor | barra | nome | barra | valor */
+.compare-row {
+    display: grid;
+    grid-template-columns: 2.4em minmax(0, 1fr) 6.8em minmax(0, 1fr) 2.4em;
+    align-items: center;
+    gap: 6px;
+    font-variant-numeric: tabular-nums;
+}
+
+.compare-label {
+    text-align: center;
+    font-size: 0.95rem;
+}
+
+.compare-value {
+    text-align: center;
+    border-radius: 4px;
+}
+
+.compare-value.win {
+    color: #14332a;
+    background: var(--readout-glow);
+}
+
+.compare-bar {
+    height: 10px;
+    background: linear-gradient(var(--readout-glow), var(--readout-glow)) left / calc(var(--value) * 100%) 100% no-repeat, rgba(255, 255, 255, 0.12);
+}
+
+/* a barra da esquerda cresce a partir do centro */
+.compare-bar:has(+ .compare-label) {
+    background-position: right;
+}
+
+.compare-total {
+    padding-top: 8px;
+    border-top: 2px solid rgba(255, 255, 255, 0.2);
+}
+
+.compare-advantage {
+    display: grid;
+    gap: 8px;
+    font-weight: 500;
+}
+
+/* no celular o nome vai pra cima e as barras ganham a largura toda */
+@media (max-width: 480px) {
+    .compare-row {
+        grid-template-columns: 2.4em minmax(0, 1fr) minmax(0, 1fr) 2.4em;
+        row-gap: 2px;
+        column-gap: 4px;
+    }
+
+    .compare-label {
+        grid-column: 1 / -1;
+        grid-row: 1;
+    }
+}

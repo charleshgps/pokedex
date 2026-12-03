@@ -20,6 +20,7 @@ const ICON_PATHS = {
     bolt: '<path d="M13 2L4 14h6l-1 8 9-12h-6z"/>',
     dice: '<path d="M4 4h16v16H4zM8.500 8.500h.01M15.500 15.500h.01M12 12h.01M15.500 8.500h.01M8.500 15.500h.01"/>',
     trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>',
+    swap: '<path d="M4 8h15l-4-4M20 16H5l4 4"/>',
     back: '<path d="M10 6l-6 6 6 6M4 12h16"/>',
     left: '<path d="M15 5l-7 7 7 7"/>',
     right: '<path d="M9 5l7 7-7 7"/>',

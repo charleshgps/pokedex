@@ -5,7 +5,7 @@
 //
 // Bump a versão do cache (vX) sempre que a lista de arquivos do app mudar,
 // pra forçar os clientes antigos a buscar tudo de novo.
-const SHELL_CACHE = 'pokedex-shell-v3';
+const SHELL_CACHE = 'pokedex-shell-v4';
 const DATA_CACHE = 'pokedex-data-v1';
 
 const SHELL_FILES = [
@@ -20,6 +20,8 @@ const SHELL_FILES = [
     './css/quiz.css',
     './css/achievements.css',
     './css/hall-of-fame.css',
+    './css/collection.css',
+    './css/compare.css',
     './js/utils.js',
     './js/icons.js',
     './js/i18n.js',
@@ -34,6 +36,8 @@ const SHELL_FILES = [
     './js/campaign.js',
     './js/hall-of-fame.js',
     './js/quiz.js',
+    './js/collection.js',
+    './js/compare.js',
     './js/navigation.js',
     './js/pwa-register.js',
     './favicons/favicon-16x16.png',

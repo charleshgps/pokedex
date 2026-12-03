@@ -19,6 +19,7 @@ const buttonSound = document.querySelector('.btn-sound');
 const soundVolume = document.querySelector('.sound-volume');
 const pokedexScreen = document.getElementById('pokedexScreen');
 const pokemonStage = document.querySelector('.pokemon-stage');
+const buttonCompare = document.getElementById('btnCompare');
 
 const MAX_POKEMON = 1025;
 
@@ -46,6 +47,7 @@ soundVolume.disabled = !soundEnabled;
 // Conquistas de exploração: lembra quais Pokémon já foram vistos.
 const VIEWED_KEY = 'pokedexViewedIds';
 let viewedIds = readJSON(VIEWED_KEY, []);
+if (!Array.isArray(viewedIds)) viewedIds = [];
 
 const trackViewed = (id) => {
     if (!viewedIds.includes(id)) {
@@ -162,10 +164,12 @@ const renderPokemon = async (pokemon) => {
         setShinyState(foundShinyByLuck);
         pokemonImage.alt = data.name;
         statElements.forEach((el, index) => setStat(el, data.stats[index].base_stat));
+        buttonCompare.disabled = false;
         input.value = '';
         searchPokemon = data.id
         playCry(data);
-        trackViewed(data.id);
+        // só conta como visto o que aparece com a Pokédex aberta
+        if (pokedexScreen.classList.contains('active')) trackViewed(data.id);
         if (foundShinyByLuck) unlockAchievement('shiny_luck');
         if (typeof renderPokemonDetails === 'function') renderPokemonDetails(data);
         if (typeof syncPokedexUrl === 'function') syncPokedexUrl();
@@ -180,6 +184,7 @@ const renderPokemon = async (pokemon) => {
         pokemonStage.style.removeProperty('--type');
         pokemonStage.classList.add('not-found');
         statElements.forEach((el) => setStat(el, ''));
+        buttonCompare.disabled = true;
         showName('', 'pokedex.notFound');
         if (typeof clearPokemonDetails === 'function') clearPokemonDetails();
     }

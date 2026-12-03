@@ -20,6 +20,8 @@
     <link rel="stylesheet" href="./css/quiz.css">
     <link rel="stylesheet" href="./css/achievements.css">
     <link rel="stylesheet" href="./css/hall-of-fame.css">
+    <link rel="stylesheet" href="./css/collection.css">
+    <link rel="stylesheet" href="./css/compare.css">
     <!-- SCRIPT -->
     <script defer src="./js/utils.js"></script>
     <script defer src="./js/icons.js"></script>
@@ -35,6 +37,8 @@
     <script defer src="./js/campaign.js"></script>
     <script defer src="./js/hall-of-fame.js"></script>
     <script defer src="./js/quiz.js"></script>
+    <script defer src="./js/collection.js"></script>
+    <script defer src="./js/compare.js"></script>
     <script defer src="./js/navigation.js"></script>
     <script defer src="./js/pwa-register.js"></script>
     <title>Pokédex</title>
@@ -59,6 +63,7 @@
 
             <nav class="menu-buttons">
                 <button type="button" class="key menu-btn menu-btn-pokedex" id="goPokedex" data-icon="book"><span data-i18n="menu.pokedex">Pokédex</span></button>
+                <button type="button" class="key menu-btn menu-btn-collection" id="goCollection" data-icon="folder"><span data-i18n="menu.collection">Coleção</span></button>
                 <button type="button" class="key menu-btn menu-btn-battle" id="goBattle" data-icon="swords"><span data-i18n="menu.battle">Batalha</span></button>
                 <button type="button" class="key menu-btn menu-btn-quiz" id="goQuiz" data-icon="question"><span data-i18n="menu.quiz">Quiz</span></button>
                 <button type="button" class="key menu-btn menu-btn-achievements" id="goAchievements" data-icon="medal"><span data-i18n="menu.achievements">Conquistas</span></button>
@@ -106,6 +111,8 @@
                     <button type="button" class="key btn-prev" data-icon="left"><span data-i18n="pokedex.prev">Anterior</span></button>
                     <button type="button" class="key btn-next" data-icon="right"><span data-i18n="pokedex.next">Próximo</span></button>
                 </div>
+
+                <button type="button" class="key key-plain" id="btnCompare" data-icon="swap" disabled><span data-i18n="pokedex.compare">Comparar</span></button>
             </div>
 
             <div class="book-page">
@@ -288,6 +295,62 @@
                 <ol class="readout quiz-leaderboard" id="quizLeaderboardSummary"></ol>
                 <button type="button" class="key key-yellow" id="quizPlayAgain" data-i18n="quiz.playAgain">Jogar de novo</button>
             </div>
+        </div>
+    </section>
+
+    <section class="screen collection-screen" id="collectionScreen">
+        <div class="device device-wide">
+            <header class="device-top">
+                <span class="lens" aria-hidden="true"></span>
+                <span class="leds" aria-hidden="true"><i></i><i></i><i></i></span>
+                <button type="button" class="key key-small device-top-end" data-back data-icon="back"><span data-i18n="common.backMenu">Menu</span></button>
+            </header>
+
+            <div class="tabs collection-tabs" id="collectionGenTabs"></div>
+
+            <div class="bezel">
+                <h2 class="screen-title" data-i18n="collection.title">Minha coleção</h2>
+                <p class="screen-hint" id="collectionTotal"></p>
+                <p class="screen-hint" id="collectionGenCount"></p>
+                <div class="collection-error" id="collectionError" hidden>
+                    <p data-i18n="collection.error">Não foi possível carregar os nomes.</p>
+                    <button type="button" class="key key-small" id="collectionRetry" data-i18n="collection.retry">Tentar de novo</button>
+                </div>
+                <div class="collection-grid" id="collectionGrid"></div>
+            </div>
+        </div>
+    </section>
+
+    <section class="screen compare-screen" id="compareScreen">
+        <div class="device device-medium">
+            <header class="device-top">
+                <span class="lens" aria-hidden="true"></span>
+                <span class="leds" aria-hidden="true"><i></i><i></i><i></i></span>
+                <button type="button" class="key key-small device-top-end" data-back data-icon="back"><span data-i18n="common.backMenu">Menu</span></button>
+            </header>
+
+            <h2 class="screen-title shell-title" data-i18n="compare.title">Comparar</h2>
+
+            <div class="compare-sides">
+                <div class="compare-side">
+                    <div class="fighter-card habitat" id="compareSide0"></div>
+                    <form id="compareForm0">
+                        <input type="search" class="field" id="compareInput0" data-i18n-label="compare.input0" data-i18n-placeholder="battle.addPlaceholder" placeholder="Pokémon" aria-label="Primeiro Pokémon" autocomplete="off" required>
+                        <button type="submit" class="key" data-i18n="compare.go">Ver</button>
+                    </form>
+                </div>
+                <div class="compare-side">
+                    <div class="fighter-card habitat" id="compareSide1"></div>
+                    <form id="compareForm1">
+                        <input type="search" class="field" id="compareInput1" data-i18n-label="compare.input1" data-i18n-placeholder="battle.addPlaceholder" placeholder="Pokémon" aria-label="Segundo Pokémon" autocomplete="off" required>
+                        <button type="submit" class="key" data-i18n="compare.go">Ver</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="readout compare-stats" id="compareStats" hidden></div>
+
+            <div class="bezel compare-advantage" id="compareAdvantage" aria-live="polite" hidden></div>
         </div>
     </section>
 
