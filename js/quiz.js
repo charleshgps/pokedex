@@ -29,6 +29,8 @@ const quizTimeUpText = document.getElementById('quizTimeUpText');
 const quizLeaderboardIntro = document.getElementById('quizLeaderboardIntro');
 const quizLeaderboardSummary = document.getElementById('quizLeaderboardSummary');
 
+const quizScreenEl = document.getElementById('quizScreen');
+
 const QUIZ_CORRECT_KEY = 'pokedexQuizCorrectTotal';
 const QUIZ_SOUND_CORRECT_KEY = 'pokedexQuizSoundCorrectTotal';
 const QUIZ_TIMED_LEADERBOARD_KEY = 'pokedexQuizTimedLeaderboard';
@@ -70,6 +72,7 @@ const loadQuizRound = async () => {
     quizInput.value = '';
     quizInput.disabled = false;
     quizImage.src = '';
+    quizScreenEl.classList.add('loading');
 
     const isSound = quizMode === 'sound';
     if (quizSoundIcon) quizSoundIcon.hidden = !isSound;
@@ -78,8 +81,10 @@ const loadQuizRound = async () => {
 
     const id = 1 + Math.floor(Math.random() * MAX_QUIZ_POKEMON);
     const data = await fetchJSON(`https://pokeapi.co/api/v2/pokemon/${id}`);
+    quizScreenEl.classList.remove('loading');
     if (!data) {
         quizFeedback.textContent = t('quiz.loadError');
+        quizNext.hidden = false;
         return;
     }
     currentAnswer = data.name;

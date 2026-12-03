@@ -1,173 +1,128 @@
-.quiz-card {
-    width: min(92vw, 420px);
-    margin: 12px auto 40px;
-    padding: 20px;
-    background-color: var(--surface);
-    border: 3px solid #333;
-    border-radius: 16px;
-    box-shadow: -4px 5px 0 #888, -7px 9px 0 #333;
-    text-align: center;
-}
-
-.quiz-title {
-    color: var(--text-primary);
-}
-
-.quiz-score {
-    color: var(--text-muted);
-    font-size: 0.9rem;
-    margin: 6px 0 16px;
-}
-
+/* Fundo de raios do clássico "Quem é esse Pokémon?" */
 .quiz-silhouette-wrap {
-    width: 160px;
-    height: 160px;
-    margin: 0 auto 16px;
-    background-color: var(--surface-alt);
-    border: 2px solid #333;
-    border-radius: 10px;
+    height: 240px;
     display: flex;
     align-items: center;
     justify-content: center;
+    background:
+        radial-gradient(circle, #eaf8ff 0 24%, rgba(234, 248, 255, 0) 60%),
+        repeating-conic-gradient(from 4deg, #2d6fd6 0 9deg, #62b5f2 9deg 18deg);
 }
 
 .quiz-silhouette {
-    width: 130px;
-    height: 130px;
+    width: 190px;
+    height: 190px;
     object-fit: contain;
     image-rendering: pixelated;
     filter: brightness(0);
-    transition: filter 0.5s ease;
+}
+
+.quiz-silhouette[src=""] {
+    visibility: hidden;
 }
 
 .quiz-silhouette.revealed {
     filter: none;
-}
-
-.quiz-form {
-    display: flex;
-    gap: 8px;
+    transition: filter 0.5s ease;
 }
 
 .quiz-feedback {
     min-height: 1.4em;
-    margin: 12px 0;
-    font-weight: 600;
+    text-align: center;
+    font-family: var(--font-screen);
+    font-size: 1.6rem;
 }
 
 .quiz-feedback.correct {
-    color: #2e9e4f;
+    color: var(--good);
 }
 
 .quiz-feedback.wrong {
-    color: #e74c3c;
+    color: var(--bad);
 }
 
-/* Abas de modo (Visual / Som / Contrarrelógio) */
-
-.quiz-modes {
+.quiz-score {
     display: flex;
-    gap: 6px;
-    margin-bottom: 12px;
+    justify-content: space-around;
+    gap: 12px;
+    font-size: 1.05rem;
 }
 
-.quiz-modes .mode-tab {
-    flex: 1 1 auto;
-    padding: 8px 4px;
-    font-size: 0.7rem;
+.quiz-score .quiz-value {
+    margin-left: 6px;
+    font-family: var(--font-screen);
+    font-size: 1.8rem;
+    color: var(--readout-glow);
+}
+
+.quiz-area,
+.quiz-timed-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.quiz-modes .tab {
+    padding-inline: 6px;
 }
 
 .quiz-timer {
-    font-weight: 700;
-    color: #e74c3c;
-    margin: -8px 0 12px;
+    align-self: center;
+    padding: 0 18px;
+    font-family: var(--font-screen);
+    font-size: 1.8rem;
+    color: #1d1a2b;
+    background: var(--yellow);
+    border: 3px solid var(--ink);
+    border-radius: 8px;
 }
 
-/* Modo Som: esconde o sprite e mostra um ícone de alto-falante até o
-   palpite ser respondido, quando o sprite real aparece revealed. */
-
-#quizSilhouetteWrap {
+.quiz-silhouette-wrap {
     position: relative;
 }
 
 .quiz-sound-icon {
     position: absolute;
-    inset: 0;
-    align-items: center;
-    justify-content: center;
-    font-size: 3rem;
-}
-
-/* Sem isso, a especificidade de .quiz-sound-icon empata com [hidden] do
-   navegador e, por ser regra de autor, vence — o ícone ficava visível mesmo
-   com o atributo hidden (aparecia por cima da silhueta no modo Visual). */
-.quiz-sound-icon:not([hidden]) {
     display: flex;
-}
-
-.quiz-replay-cry {
-    width: auto;
-    margin: 0 auto 12px;
-    padding: 6px 16px;
-    font-size: 0.8rem;
-    background-color: #1a5276;
-}
-
-/* Painéis do Contrarrelógio (intro com placar / resumo de fim de sessão) */
-
-.quiz-timed-panel {
-    flex-direction: column;
-    align-items: center;
-    gap: 10px;
-}
-
-/* Sem isso, a especificidade de .quiz-timed-panel empataria com [hidden] do
-   navegador e, por ser regra de autor, venceria — o painel apareceria
-   mesmo escondido pelo atributo hidden. */
-.quiz-timed-panel:not([hidden]) {
-    display: flex;
+    padding: 22px;
+    font-size: 3.4rem;
+    color: #fff;
+    background: #33304a;
+    border: 3px solid var(--ink);
+    border-radius: 50%;
 }
 
 .quiz-timeup-text {
-    font-weight: 700;
-    color: var(--text-primary);
+    text-align: center;
+    font-family: var(--font-screen);
+    font-size: 1.6rem;
+    line-height: 1.15;
 }
 
 .quiz-leaderboard-title {
-    font-size: 0.8rem;
-    color: var(--text-muted);
+    text-align: center;
 }
 
 .quiz-leaderboard {
     list-style: none;
-    width: 100%;
-    max-width: 260px;
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 6px;
 }
 
 .quiz-leaderboard li {
     display: flex;
     justify-content: space-between;
-    padding: 6px 10px;
-    border: 2px solid #333;
-    border-radius: 6px;
-    background-color: var(--surface-alt);
-    font-size: 0.8rem;
+    align-items: baseline;
+    gap: 10px;
 }
 
 .quiz-leaderboard-score {
-    font-weight: 700;
-    color: var(--text-primary);
+    font-family: var(--font-screen);
+    font-size: 1.5rem;
+    color: var(--readout-glow);
 }
 
-.quiz-leaderboard-date {
-    color: var(--text-muted);
-    font-size: 0.7rem;
-}
-
-.quiz-leaderboard-empty {
+.quiz-leaderboard .quiz-leaderboard-empty {
     justify-content: center;
-    color: var(--text-muted);
 }

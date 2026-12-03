@@ -13,7 +13,7 @@ const hallOfFameClearButton = document.getElementById('hallOfFameClear');
 const renderHallOfFameScreen = () => {
     if (!hallOfFameGrid) return;
     if (hallOfFame.length === 0) {
-        hallOfFameGrid.innerHTML = `<p class="extra-empty">${t('hallOfFame.empty')}</p>`;
+        hallOfFameGrid.innerHTML = `<p class="empty-note">${t('hallOfFame.empty')}</p>`;
     } else {
         hallOfFameGrid.innerHTML = hallOfFame.map((entry) => `
             <div class="hof-card">

@@ -4,11 +4,11 @@
 // no time 2 e escuta o evento pokedex:battleEnd pra avançar de estágio.
 
 const CAMPAIGN_STAGES = [
-    { nameKey: 'campaign.stage1Name', emoji: '🌿', team: ['bulbasaur', 'oddish', 'bellsprout'] },
-    { nameKey: 'campaign.stage2Name', emoji: '💧', team: ['squirtle', 'poliwag', 'horsea'] },
-    { nameKey: 'campaign.stage3Name', emoji: '⚡', team: ['pikachu', 'magnemite', 'voltorb'] },
-    { nameKey: 'campaign.stage4Name', emoji: '🔥', team: ['charmander', 'growlithe', 'ponyta'] },
-    { nameKey: 'campaign.stage5Name', emoji: '🏆', team: ['gyarados', 'alakazam', 'gengar', 'dragonite'] },
+    { nameKey: 'campaign.stage1Name', team: ['bulbasaur', 'oddish', 'bellsprout'] },
+    { nameKey: 'campaign.stage2Name', team: ['squirtle', 'poliwag', 'horsea'] },
+    { nameKey: 'campaign.stage3Name', team: ['pikachu', 'magnemite', 'voltorb'] },
+    { nameKey: 'campaign.stage4Name', team: ['charmander', 'growlithe', 'ponyta'] },
+    { nameKey: 'campaign.stage5Name', team: ['gyarados', 'alakazam', 'gengar', 'dragonite'] },
 ];
 
 const battleModeFreeBtn = document.getElementById('battleModeFree');
@@ -32,11 +32,11 @@ const updateCampaignLabel = () => {
         return;
     }
     const stage = CAMPAIGN_STAGES[campaignStageIndex];
-    campaignStageLabel.textContent = `${stage.emoji} ${t('campaign.stageLabel', {
+    campaignStageLabel.textContent = t('campaign.stageLabel', {
         n: campaignStageIndex + 1,
         total: CAMPAIGN_STAGES.length,
         name: t(stage.nameKey),
-    })}`;
+    });
 };
 
 // Carrega o time fixo do estágio atual dentro do time 2, reaproveitando
@@ -49,6 +49,7 @@ const loadCampaignStage = async (index) => {
     team2.roster = [];
     team2.activeIndex = 0;
     fighter2Card.innerHTML = `<p class="fighter-placeholder">${t('battle.loadingFighter')}</p>`;
+    fighter2Card.style.removeProperty('--type');
     roster2Strip.innerHTML = '';
     updateFightButtonState();
 

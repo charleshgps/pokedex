@@ -23,9 +23,10 @@ const isFavorite = (id) => favorites.some((fav) => fav.id === id);
 const setFavoriteButtonState = (data) => {
     if (!btnFavorite) return;
     const fav = !!data && isFavorite(data.id);
-    btnFavorite.textContent = fav ? '★' : '☆';
-    btnFavorite.classList.toggle('is-favorite', fav);
+    btnFavorite.setAttribute('aria-pressed', String(fav));
     const key = fav ? 'pokedex.favoriteRemove' : 'pokedex.favoriteAdd';
+    // atualiza a chave também, pra applyI18n não voltar o título errado
+    btnFavorite.dataset.i18nTitle = key;
     btnFavorite.title = t(key);
     btnFavorite.setAttribute('aria-label', t(key));
     btnFavorite.disabled = !data;
@@ -35,7 +36,7 @@ const renderFavoritesPanel = () => {
     const panel = extraPanels.favorites;
     if (!panel) return;
     if (favorites.length === 0) {
-        panel.innerHTML = `<p class="extra-empty">${t('pokedex.favoritesEmpty')}</p>`;
+        panel.innerHTML = `<p class="empty-note">${t('pokedex.favoritesEmpty')}</p>`;
         return;
     }
     panel.innerHTML = `<div class="favorites-grid">${favorites.map((fav) => `
@@ -117,7 +118,7 @@ const getTypeDamageRelations = async (type) => {
 const renderWeaknesses = async (types, requestId) => {
     const panel = extraPanels.weaknesses;
     if (!panel) return;
-    panel.innerHTML = `<p class="extra-empty">${t('common.loading')}</p>`;
+    panel.innerHTML = `<p class="empty-note">${t('common.loading')}</p>`;
 
     const multipliers = {};
     Object.keys(TYPE_COLORS).forEach((type) => { multipliers[type] = 1; });
@@ -147,7 +148,7 @@ const renderWeaknesses = async (types, requestId) => {
     const immune = group((mult) => mult === 0);
 
     if (weak.length === 0 && resist.length === 0 && immune.length === 0) {
-        panel.innerHTML = `<p class="extra-empty">${t('pokedex.noWeaknesses')}</p>`;
+        panel.innerHTML = `<p class="empty-note">${t('pokedex.noWeaknesses')}</p>`;
         return;
     }
 
@@ -173,12 +174,12 @@ const flattenEvolutionChain = (node, stage, stages) => {
 const renderEvolution = async (species, requestId) => {
     const panel = extraPanels.evolution;
     if (!panel) return;
-    panel.innerHTML = `<p class="extra-empty">${t('common.loading')}</p>`;
+    panel.innerHTML = `<p class="empty-note">${t('common.loading')}</p>`;
 
     const chainData = species && await fetchJSON(species.evolution_chain.url);
     if (requestId !== detailsRequestId) return; // um Pokémon mais novo já foi carregado
     if (!chainData) {
-        panel.innerHTML = `<p class="extra-empty">${t('pokedex.noEvolution')}</p>`;
+        panel.innerHTML = `<p class="empty-note">${t('pokedex.noEvolution')}</p>`;
         return;
     }
 
@@ -187,7 +188,7 @@ const renderEvolution = async (species, requestId) => {
     const stageKeys = Object.keys(stages).sort((a, b) => Number(a) - Number(b));
 
     if (stageKeys.length <= 1) {
-        panel.innerHTML = `<p class="extra-empty">${t('pokedex.noEvolution')}</p>`;
+        panel.innerHTML = `<p class="empty-note">${t('pokedex.noEvolution')}</p>`;
         return;
     }
 
@@ -202,7 +203,7 @@ const renderEvolution = async (species, requestId) => {
 
     panel.innerHTML = stageKeys.map((key, index) => `
         <div class="evolution-stage">${stages[key].map(renderNode).join('')}</div>
-        ${index < stageKeys.length - 1 ? '<span class="evolution-arrow">➜</span>' : ''}
+        ${index < stageKeys.length - 1 ? `<span class="evolution-arrow">${getIcon('right')}</span>` : ''}
     `).join('');
 
     panel.querySelectorAll('.evolution-node').forEach((btn) => {
@@ -218,7 +219,7 @@ const renderPokemonDetails = async (data) => {
     const requestId = ++detailsRequestId;
     setFavoriteButtonState(data);
     if (pokemonDescriptionEl) pokemonDescriptionEl.textContent = t('common.loading');
-    if (extraPanels.evolution) extraPanels.evolution.innerHTML = `<p class="extra-empty">${t('common.loading')}</p>`;
+    if (extraPanels.evolution) extraPanels.evolution.innerHTML = `<p class="empty-note">${t('common.loading')}</p>`;
 
     renderWeaknesses(data.types.map((entry) => entry.type.name), requestId);
 

@@ -59,14 +59,15 @@ const battleSides = [
 const getActive = (team) => team.roster[team.activeIndex] || null;
 
 const spawnConfetti = () => {
-    const pieces = ['🎉', '⭐', '✨', '🎊'];
+    const colors = ['#d0103a', '#f6c32c', '#27c3e8', '#4fd266'];
     for (let i = 0; i < 24; i += 1) {
         const piece = document.createElement('span');
         piece.className = 'confetti-piece';
-        piece.textContent = pieces[Math.floor(Math.random() * pieces.length)];
+        piece.style.background = colors[i % colors.length];
         piece.style.left = `${Math.random() * 100}%`;
         piece.style.animationDelay = `${Math.random() * 0.4}s`;
-        piece.style.fontSize = `${14 + Math.random() * 14}px`;
+        piece.style.width = `${6 + Math.random() * 6}px`;
+        piece.style.height = `${10 + Math.random() * 8}px`;
         battleArena.appendChild(piece);
         piece.addEventListener('animationend', () => piece.remove());
     }
@@ -141,6 +142,7 @@ const renderFighterCard = (cardEl, fighter) => {
         <div class="hp-bar-container"><div class="hp-bar"></div></div>
         <p class="hp-text"></p>
     `;
+    cardEl.style.setProperty('--type', getTypeColor(fighter.types[0]));
     cardEl.querySelectorAll('.type-badge').forEach((badge) => {
         badge.style.background = getTypeGradient(badge.dataset.type);
     });
@@ -170,9 +172,11 @@ const shakeCard = (cardEl) => {
     cardEl.classList.add('shake');
 };
 
-const logMessage = (text) => {
+const logMessage = (text, className = '') => {
+    battleLog.style.display = 'block';
     const p = document.createElement('p');
     p.textContent = text;
+    p.className = className;
     battleLog.appendChild(p);
     battleLog.scrollTop = battleLog.scrollHeight;
 };
@@ -226,8 +230,10 @@ resetTeamsButton.addEventListener('click', () => {
     team1.activeIndex = 0;
     team2.roster = [];
     team2.activeIndex = 0;
-    fighter1Card.innerHTML = `<p class="fighter-placeholder">${t('battle.placeholder')}</p>`;
-    fighter2Card.innerHTML = `<p class="fighter-placeholder">${t('battle.placeholder')}</p>`;
+    [fighter1Card, fighter2Card].forEach((card) => {
+        card.innerHTML = `<p class="fighter-placeholder" data-i18n="battle.placeholder">${t('battle.placeholder')}</p>`;
+        card.style.removeProperty('--type');
+    });
     roster1Strip.innerHTML = '';
     roster2Strip.innerHTML = '';
     battleLog.innerHTML = '';
@@ -465,7 +471,6 @@ const runBattle = async () => {
             renderRosterStrip(defenderSide.strip, defenderSide.team);
 
             let message = t('battle.log.attack', {
-                emoji: attackerSide === sideA ? '🔵' : '🔴',
                 attacker: capitalize(attacker.name),
                 move: move.name,
                 damage,
@@ -475,7 +480,7 @@ const runBattle = async () => {
             if (struggling) message += t('battle.log.struggle');
             else if (multiplier > 1) message += t('battle.log.superEffective');
             else if (multiplier < 1) message += t('battle.log.notVeryEffective');
-            logMessage(message);
+            logMessage(message, attackerSide === sideA ? 'log-one' : 'log-two');
 
             await sleep(900);
         }

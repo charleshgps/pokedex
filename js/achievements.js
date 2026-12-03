@@ -4,20 +4,20 @@
 // name/desc apontam pra chaves de i18n.js (achievements.<id>.name/.desc)
 // em vez de texto fixo, pra a tela acompanhar o idioma escolhido.
 const ACHIEVEMENTS = [
-    { id: 'first_view', icon: '📖' },
-    { id: 'explorer_10', icon: '🎒' },
-    { id: 'explorer_50', icon: '📚' },
-    { id: 'shiny_hunter', icon: '✨' },
-    { id: 'shiny_luck', icon: '🌟' },
-    { id: 'first_battle', icon: '⚔️' },
-    { id: 'battle_veteran', icon: '🏆' },
-    { id: 'win_streak_3', icon: '🔥' },
-    { id: 'quiz_5', icon: '🎯' },
-    { id: 'favorite_first', icon: '⭐' },
-    { id: 'favorite_10', icon: '🗂️' },
-    { id: 'campaign_champion', icon: '🏅' },
-    { id: 'quiz_sound_5', icon: '👂' },
-    { id: 'quiz_speedster', icon: '⚡' },
+    { id: 'first_view', icon: 'book' },
+    { id: 'explorer_10', icon: 'bag' },
+    { id: 'explorer_50', icon: 'books' },
+    { id: 'shiny_hunter', icon: 'sparkle' },
+    { id: 'shiny_luck', icon: 'star' },
+    { id: 'first_battle', icon: 'swords' },
+    { id: 'battle_veteran', icon: 'trophy' },
+    { id: 'win_streak_3', icon: 'flame' },
+    { id: 'quiz_5', icon: 'target' },
+    { id: 'favorite_first', icon: 'heart' },
+    { id: 'favorite_10', icon: 'folder' },
+    { id: 'campaign_champion', icon: 'medal' },
+    { id: 'quiz_sound_5', icon: 'ear' },
+    { id: 'quiz_speedster', icon: 'bolt' },
 ];
 
 const ACHIEVEMENTS_KEY = 'pokedexAchievements';
@@ -30,7 +30,7 @@ const renderAchievementsScreen = () => {
         const unlocked = unlockedAchievements.includes(achievement.id);
         return `
             <div class="achievement-card ${unlocked ? 'unlocked' : 'locked'}">
-                <span class="achievement-icon">${unlocked ? achievement.icon : '🔒'}</span>
+                <span class="achievement-icon">${getIcon(unlocked ? achievement.icon : 'lock')}</span>
                 <strong>${t(`achievements.${achievement.id}.name`)}</strong>
                 <p>${t(`achievements.${achievement.id}.desc`)}</p>
             </div>
@@ -45,7 +45,7 @@ const showAchievementToast = (achievement) => {
     const toast = document.createElement('div');
     toast.className = 'achievement-toast';
     toast.innerHTML = `
-        <span class="achievement-toast-icon">${achievement.icon}</span>
+        ${getIcon(achievement.icon)}
         <div><strong>${t('achievements.unlockedToast')}</strong><br>${t(`achievements.${achievement.id}.name`)}</div>
     `;
     document.body.appendChild(toast);
