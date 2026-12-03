@@ -80,7 +80,7 @@ const loadQuizRound = async () => {
     if (quizReplayCryButton) quizReplayCryButton.hidden = !isSound;
 
     const id = 1 + Math.floor(Math.random() * MAX_QUIZ_POKEMON);
-    const data = await fetchJSON(`https://pokeapi.co/api/v2/pokemon/${id}`);
+    const data = await fetchPokemonData(id);
     quizScreenEl.classList.remove('loading');
     if (!data) {
         quizFeedback.textContent = t('quiz.loadError');

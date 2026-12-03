@@ -28,6 +28,7 @@ Se falhar, as imagens das telas ficam anexadas à execução por 7 dias (artefat
 | `colecao-comparar.test.js` | Minha coleção e Comparar |
 | `batalha.test.js` | batalha jogável, dificuldades, análise do time |
 | `captura-duelo.test.js` | Captura e duelo para duas pessoas |
+| `nomes.test.js` | Pokémon com formas: busca e exibição pelo nome da espécie |
 | `pokemon-do-dia.test.js` | desafio diário (com o relógio fixado) |
 | `aparelho.test.js` | todas as telas em celular e computador, modo offline |
 

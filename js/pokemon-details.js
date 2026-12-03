@@ -50,6 +50,17 @@ const renderFavoritesPanel = () => {
     });
 };
 
+// Favoritos salvos antes guardavam o nome da forma ("deoxys-normal").
+const shortenSavedNames = async () => {
+    if (!favorites.some((fav) => fav.name.includes('-'))) return;
+    const renamed = await withSpeciesNames(favorites);
+    // aplica por número: a lista pode ter mudado enquanto os nomes chegavam
+    const names = new Map(renamed.map((fav) => [fav.id, fav.name]));
+    favorites = favorites.map((fav) => ({ ...fav, name: names.get(fav.id) || fav.name }));
+    writeJSON(FAVORITES_KEY, favorites);
+    renderFavoritesPanel();
+};
+
 const toggleFavorite = (data) => {
     if (!data) return;
     if (isFavorite(data.id)) {
@@ -241,6 +252,7 @@ const clearPokemonDetails = () => {
 };
 
 renderFavoritesPanel();
+shortenSavedNames();
 document.addEventListener('pokedex:langChange', () => {
     setFavoriteButtonState(currentPokemonData);
     renderFavoritesPanel();

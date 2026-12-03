@@ -44,21 +44,47 @@ const MYTHICAL_POKEMON = new Set([
 
 // idFromUrl vem de utils.js (compartilhado com os módulos novos).
 
-let allPokemonListPromise = null;
-// Lista completa (nome + id) usada quando nenhum filtro de tipo/geração
-// está ativo. É pesada (~1000 itens), então só é buscada sob demanda e
-// fica em cache pro resto da sessão.
-const getAllPokemonList = () => {
-    if (!allPokemonListPromise) {
-        allPokemonListPromise = fetch('https://pokeapi.co/api/v2/pokemon?limit=1025')
-            .then((res) => res.json())
-            .then((data) => data.results.map((p) => ({ name: p.name, id: idFromUrl(p.url) })))
-            .catch(() => {
-                allPokemonListPromise = null; // falha não fica em cache: dá pra tentar de novo
+// Espécies (nome + número). O número da espécie é o mesmo do Pokémon na forma
+// padrão, mas o nome nem sempre: a espécie "deoxys" é o Pokémon
+// "deoxys-normal". O app mostra e aceita o nome da espécie.
+let speciesPromise = null;
+const getSpeciesList = () => {
+    if (!speciesPromise) {
+        speciesPromise = fetchJSON('https://pokeapi.co/api/v2/pokemon-species?limit=1025').then((data) => {
+            if (!data) {
+                speciesPromise = null; // falha não fica em cache: dá pra tentar de novo
                 return [];
-            });
+            }
+            return data.results.map((s) => ({ name: s.name, id: idFromUrl(s.url) }));
+        });
     }
-    return allPokemonListPromise;
+    return speciesPromise;
+};
+
+// Lista completa (nome + id), usada quando nenhum filtro está ativo e na
+// coleção. É pesada (~1000 itens), então só é buscada sob demanda.
+const getAllPokemonList = () => getSpeciesList();
+
+// Troca o nome das formas padrão pelo da espécie. Formas especiais (mega,
+// regionais) têm número acima de 1025 e ficam com o nome completo.
+const withSpeciesNames = async (list) => {
+    const names = new Map((await getSpeciesList()).map((s) => [s.id, s.name]));
+    return list.map((p) => ({ ...p, name: names.get(p.id) || p.name }));
+};
+
+const asShortName = (data) => (data.id <= 1025 && data.species ? { ...data, name: data.species.name } : data);
+
+// Busca um Pokémon pelo número, pelo nome dele ou pelo nome da espécie.
+// Devolve null se não achar.
+const fetchPokemonData = async (query) => {
+    const key = String(query).trim().toLowerCase();
+    if (!key) return null;
+    let data = await fetchJSON(`https://pokeapi.co/api/v2/pokemon/${encodeURIComponent(key)}`);
+    if (!data) {
+        const species = (await getSpeciesList()).find((s) => s.name === key);
+        if (species) data = await fetchJSON(`https://pokeapi.co/api/v2/pokemon/${species.id}`);
+    }
+    return data ? asShortName(data) : null;
 };
 
 const typeListCache = {};
@@ -83,38 +109,13 @@ const getGenerationList = async (genId) => {
     return genListCache[genId];
 };
 
-// Espécies (nome + número). O número da espécie é o mesmo do Pokémon, mas o
-// nome nem sempre: a espécie "deoxys" é o Pokémon "deoxys-normal".
-let speciesPromise = null;
-const getSpeciesList = () => {
-    if (!speciesPromise) {
-        speciesPromise = fetchJSON('https://pokeapi.co/api/v2/pokemon-species?limit=1025').then((data) => {
-            if (!data) {
-                speciesPromise = null; // falha não fica em cache
-                return [];
-            }
-            return data.results.map((s) => ({ name: s.name, id: idFromUrl(s.url) }));
-        });
-    }
-    return speciesPromise;
-};
-
-// Troca uma lista de números de espécie pelos Pokémon correspondentes, com o
-// nome que a PokeAPI aceita.
-const pokemonWithIds = async (ids) => {
-    const wanted = new Set(ids);
-    return (await getAllPokemonList()).filter((p) => wanted.has(p.id));
-};
-
 const getCategoryList = async (category) => {
-    const species = await getSpeciesList();
-    if (species.length === 0) return [];
     const matches = {
         legendary: (name) => LEGENDARY_POKEMON.has(name),
         mythical: (name) => MYTHICAL_POKEMON.has(name),
         normal: (name) => !LEGENDARY_POKEMON.has(name) && !MYTHICAL_POKEMON.has(name),
     }[category];
-    return pokemonWithIds(species.filter((s) => matches(s.name)).map((s) => s.id));
+    return (await getSpeciesList()).filter((s) => matches(s.name));
 };
 
 // Cruza os filtros ativos (tipo + geração + categoria) e devolve a lista
@@ -124,8 +125,8 @@ const getCategoryList = async (category) => {
 const getFilteredCandidates = async ({ type, gen, category } = {}) => {
     const lists = [];
 
-    if (type) lists.push(await getTypeList(type));
-    if (gen) lists.push(await pokemonWithIds((await getGenerationList(gen)).map((s) => s.id)));
+    if (type) lists.push(await withSpeciesNames(await getTypeList(type)));
+    if (gen) lists.push(await getGenerationList(gen));
     if (category) lists.push(await getCategoryList(category));
 
     if (lists.length === 0) return getAllPokemonList();

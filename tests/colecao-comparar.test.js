@@ -25,9 +25,9 @@ suite('Coleção e comparar', (test) => {
     await p.goto(U+'#colecao'); eq(await p.locator('.dex-cell').count(),151,'encaixes'); eq(await p.locator('.dex-cell.seen').count(),0,'vistos'); });
   test('falha nos nomes oferece tentar de novo', async ({p,w,eq,U}) => {
     await p.addInitScript(()=>localStorage.setItem('pokedexViewedIds','[4]'));
-    await p.route('**/api/v2/pokemon?limit=1025', r=>r.abort()); await p.goto(U+'#colecao'); await w(()=>!document.getElementById('collectionError').hidden);
+    await p.route('**/api/v2/pokemon-species?limit=1025', r=>r.abort()); await p.goto(U+'#colecao'); await w(()=>!document.getElementById('collectionError').hidden);
     eq(await p.locator('.dex-cell.seen').count(),1,'segue mostrando');
-    await p.unroute('**/api/v2/pokemon?limit=1025'); await p.click('#collectionRetry'); await w(()=>document.querySelector('.dex-name')?.textContent==='Charmander');
+    await p.unroute('**/api/v2/pokemon-species?limit=1025'); await p.click('#collectionRetry'); await w(()=>document.querySelector('.dex-name')?.textContent==='Charmander');
     eq(await p.isVisible('#collectionError'),false,'erro some'); });
   test('coleção acompanha o idioma', async ({p,eq,U}) => {
     await p.goto(U+'#colecao'); const a=await p.textContent('#collectionTotal'); await p.evaluate(()=>setLang('en')); eq(/seen/.test(await p.textContent('#collectionTotal')) && a!==await p.textContent('#collectionTotal'),true,'en'); });

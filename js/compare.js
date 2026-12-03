@@ -139,7 +139,7 @@ const loadSide = async (side, text) => {
     side.loading = valid;
     drawCompare();
 
-    const data = valid ? await fetchJSON(`https://pokeapi.co/api/v2/pokemon/${query}`) : null;
+    const data = valid ? await fetchPokemonData(query) : null;
     if (request !== side.request) return; // uma busca mais nova tomou o lugar
     Object.assign(side, { data, loading: false, failed: !data });
     if (data) side.input.value = '';
