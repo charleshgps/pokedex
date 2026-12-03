@@ -27,7 +27,6 @@ const dailyCopyMessage = document.getElementById('dailyCopyMessage');
 let daily = null; // { key, answer } depois de carregado
 let dailyToday = null; // data da tela
 let dailyRequest = 0;
-let speciesPromise = null;
 let dailyMessageKey = '';
 
 const pad = (n) => String(n).padStart(2, '0');
@@ -67,21 +66,6 @@ const dailyClues = (guess, answer) => {
         height: compareNumber(guess.height, answer.height),
         weight: compareNumber(guess.weight, answer.weight),
     };
-};
-
-// Espécies (nome + número): são os nomes que a pessoa digita. O número da
-// espécie é o mesmo do Pokémon.
-const getSpeciesList = () => {
-    if (!speciesPromise) {
-        speciesPromise = fetchJSON(`https://pokeapi.co/api/v2/pokemon-species?limit=${MAX_POKEMON}`).then((data) => {
-            if (!data) {
-                speciesPromise = null; // falha não fica em cache
-                return [];
-            }
-            return data.results.map((s) => ({ name: s.name, id: idFromUrl(s.url) }));
-        });
-    }
-    return speciesPromise;
 };
 
 const toSummary = (data) => ({

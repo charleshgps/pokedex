@@ -5,7 +5,7 @@
 //
 // Bump a versão do cache (vX) sempre que a lista de arquivos do app mudar,
 // pra forçar os clientes antigos a buscar tudo de novo.
-const SHELL_CACHE = 'pokedex-shell-v7';
+const SHELL_CACHE = 'pokedex-shell-v8';
 const DATA_CACHE = 'pokedex-data-v1';
 
 const SHELL_FILES = [

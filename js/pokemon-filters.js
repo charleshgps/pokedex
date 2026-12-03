@@ -83,6 +83,40 @@ const getGenerationList = async (genId) => {
     return genListCache[genId];
 };
 
+// Espécies (nome + número). O número da espécie é o mesmo do Pokémon, mas o
+// nome nem sempre: a espécie "deoxys" é o Pokémon "deoxys-normal".
+let speciesPromise = null;
+const getSpeciesList = () => {
+    if (!speciesPromise) {
+        speciesPromise = fetchJSON('https://pokeapi.co/api/v2/pokemon-species?limit=1025').then((data) => {
+            if (!data) {
+                speciesPromise = null; // falha não fica em cache
+                return [];
+            }
+            return data.results.map((s) => ({ name: s.name, id: idFromUrl(s.url) }));
+        });
+    }
+    return speciesPromise;
+};
+
+// Troca uma lista de números de espécie pelos Pokémon correspondentes, com o
+// nome que a PokeAPI aceita.
+const pokemonWithIds = async (ids) => {
+    const wanted = new Set(ids);
+    return (await getAllPokemonList()).filter((p) => wanted.has(p.id));
+};
+
+const getCategoryList = async (category) => {
+    const species = await getSpeciesList();
+    if (species.length === 0) return [];
+    const matches = {
+        legendary: (name) => LEGENDARY_POKEMON.has(name),
+        mythical: (name) => MYTHICAL_POKEMON.has(name),
+        normal: (name) => !LEGENDARY_POKEMON.has(name) && !MYTHICAL_POKEMON.has(name),
+    }[category];
+    return pokemonWithIds(species.filter((s) => matches(s.name)).map((s) => s.id));
+};
+
 // Cruza os filtros ativos (tipo + geração + categoria) e devolve a lista
 // de candidatos { name, id } que atende a todos eles ao mesmo tempo.
 // Sem nenhum filtro, devolve a lista completa (pra alimentar sugestões e
@@ -91,26 +125,14 @@ const getFilteredCandidates = async ({ type, gen, category } = {}) => {
     const lists = [];
 
     if (type) lists.push(await getTypeList(type));
-    if (gen) lists.push(await getGenerationList(gen));
-
-    if (category === 'legendary') {
-        lists.push([...LEGENDARY_POKEMON].map((name) => ({ name })));
-    } else if (category === 'mythical') {
-        lists.push([...MYTHICAL_POKEMON].map((name) => ({ name })));
-    } else if (category === 'normal') {
-        const full = await getAllPokemonList();
-        lists.push(full.filter((p) => !LEGENDARY_POKEMON.has(p.name) && !MYTHICAL_POKEMON.has(p.name)));
-    }
+    if (gen) lists.push(await pokemonWithIds((await getGenerationList(gen)).map((s) => s.id)));
+    if (category) lists.push(await getCategoryList(category));
 
     if (lists.length === 0) return getAllPokemonList();
 
-    let candidateNames = new Set(lists[0].map((p) => p.name));
-    for (let i = 1; i < lists.length; i += 1) {
-        const namesInList = new Set(lists[i].map((p) => p.name));
-        candidateNames = new Set([...candidateNames].filter((name) => namesInList.has(name)));
-    }
-
-    return [...candidateNames]
-        .map((name) => ({ name }))
-        .sort((a, b) => a.name.localeCompare(b.name));
+    // cruza pelo número, que não muda de uma lista pra outra
+    const others = lists.slice(1).map((list) => new Set(list.map((p) => p.id)));
+    return lists[0]
+        .filter((p) => others.every((ids) => ids.has(p.id)))
+        .sort((x, y) => x.name.localeCompare(y.name));
 };
