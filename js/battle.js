@@ -32,14 +32,15 @@ const typeRelationsCache = {};
 const getActive = (team) => team.roster[team.activeIndex] || null;
 
 const spawnConfetti = () => {
-    const pieces = ['🎉', '⭐', '✨', '🎊'];
+    const colors = ['#d0103a', '#f6c32c', '#27c3e8', '#4fd266'];
     for (let i = 0; i < 24; i += 1) {
         const piece = document.createElement('span');
         piece.className = 'confetti-piece';
-        piece.textContent = pieces[Math.floor(Math.random() * pieces.length)];
+        piece.style.background = colors[i % colors.length];
         piece.style.left = `${Math.random() * 100}%`;
         piece.style.animationDelay = `${Math.random() * 0.4}s`;
-        piece.style.fontSize = `${14 + Math.random() * 14}px`;
+        piece.style.width = `${6 + Math.random() * 6}px`;
+        piece.style.height = `${10 + Math.random() * 8}px`;
         battleArena.appendChild(piece);
         piece.addEventListener('animationend', () => piece.remove());
     }
@@ -114,6 +115,7 @@ const renderFighterCard = (cardEl, fighter) => {
         <div class="hp-bar-container"><div class="hp-bar"></div></div>
         <p class="hp-text"></p>
     `;
+    cardEl.style.setProperty('--type', getTypeColor(fighter.types[0]));
     cardEl.querySelectorAll('.type-badge').forEach((badge) => {
         badge.style.background = getTypeGradient(badge.dataset.type);
     });
@@ -143,9 +145,11 @@ const shakeCard = (cardEl) => {
     cardEl.classList.add('shake');
 };
 
-const logMessage = (text) => {
+const logMessage = (text, className = '') => {
+    battleLog.style.display = 'block';
     const p = document.createElement('p');
     p.textContent = text;
+    p.className = className;
     battleLog.appendChild(p);
     battleLog.scrollTop = battleLog.scrollHeight;
 };
@@ -160,16 +164,16 @@ const addFighterToTeam = async (team, input, card, strip) => {
     if (!query) return;
 
     if (team.roster.length >= MAX_TEAM_SIZE) {
-        logMessage(`⚠️ Esse time já tem o máximo de ${MAX_TEAM_SIZE} Pokémon.`);
+        logMessage(`Esse time já tem o máximo de ${MAX_TEAM_SIZE} Pokémon.`);
         return;
     }
 
     const wasEmpty = team.roster.length === 0;
-    if (wasEmpty) card.innerHTML = '<p class="fighter-placeholder">Carregando...</p>';
+    if (wasEmpty) card.innerHTML = '<p class="fighter-placeholder">Carregando…</p>';
 
     const fighter = await fetchFighter(query);
     if (!fighter) {
-        if (wasEmpty) card.innerHTML = '<p class="fighter-placeholder">❔<br>Pokémon não encontrado :c</p>';
+        if (wasEmpty) card.innerHTML = '<p class="fighter-placeholder">Não encontrado. Confira o nome ou número.</p>';
         return;
     }
 
@@ -199,8 +203,10 @@ resetTeamsButton.addEventListener('click', () => {
     team1.activeIndex = 0;
     team2.roster = [];
     team2.activeIndex = 0;
-    fighter1Card.innerHTML = '<p class="fighter-placeholder">❔<br>Monte seu time (1 a 6)</p>';
-    fighter2Card.innerHTML = '<p class="fighter-placeholder">❔<br>Monte seu time (1 a 6)</p>';
+    [fighter1Card, fighter2Card].forEach((card) => {
+        card.innerHTML = '<p class="fighter-placeholder">Time vazio</p>';
+        card.style.removeProperty('--type');
+    });
     roster1Strip.innerHTML = '';
     roster2Strip.innerHTML = '';
     battleLog.innerHTML = '';
@@ -272,7 +278,7 @@ const advanceIfFainted = (side) => {
     const next = getActive(side.team);
     renderFighterCard(side.card, next);
     renderRosterStrip(side.strip, side.team);
-    logMessage(`🔄 ${side.label} manda ${capitalize(next.name)} para a batalha!`);
+    logMessage(`${side.label} manda ${capitalize(next.name)} para a batalha!`);
     return true;
 };
 
@@ -292,7 +298,7 @@ const recordBattleWin = (winnerFighterName) => {
 };
 
 const endBattle = (winningSide) => {
-    logMessage(`🏆 ${winningSide.label} venceu com ${capitalize(getActive(winningSide.team).name)}!`);
+    logMessage(`${winningSide.label} venceu com ${capitalize(getActive(winningSide.team).name)}!`);
     spawnConfetti();
     recordBattleWin(capitalize(getActive(winningSide.team).name));
     battleInProgress = false;
@@ -314,7 +320,7 @@ const runBattle = async () => {
     renderRosterStrip(roster1Strip, team1);
     renderRosterStrip(roster2Strip, team2);
 
-    logMessage(`⚔️ Time 1 (${team1.roster.length} Pokémon) VS Time 2 (${team2.roster.length} Pokémon)!`);
+    logMessage(`Time 1 (${team1.roster.length} Pokémon) contra Time 2 (${team2.roster.length} Pokémon)!`);
     await sleep(500);
 
     const sideA = { team: team1, card: fighter1Card, strip: roster1Strip, label: 'Time 1' };
@@ -338,12 +344,12 @@ const runBattle = async () => {
             shakeCard(defenderSide.card);
             renderRosterStrip(defenderSide.strip, defenderSide.team);
 
-            let message = `${attackerSide === sideA ? '🔵' : '🔴'} ${capitalize(attacker.name)} usou ${move.name}! Causa ${damage} de dano em ${capitalize(defender.name)}.`;
-            if (isCrit) message += ' 💥 Crítico!';
-            if (struggling) message += ' 😖 Não afeta, tenta um golpe de desespero!';
+            let message = `${capitalize(attacker.name)} usou ${move.name}! Causa ${damage} de dano em ${capitalize(defender.name)}.`;
+            if (isCrit) message += ' Crítico!';
+            if (struggling) message += ' Não afeta, tenta um golpe de desespero!';
             else if (multiplier > 1) message += ' Super efetivo!';
             else if (multiplier < 1) message += ' Pouco efetivo...';
-            logMessage(message);
+            logMessage(message, attackerSide === sideA ? 'log-one' : 'log-two');
 
             await sleep(900);
         }

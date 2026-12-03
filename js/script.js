@@ -16,6 +16,8 @@ const buttonPrev = document.querySelector('.btn-prev');
 const buttonNext = document.querySelector('.btn-next');
 const buttonShiny = document.querySelector('.btn-shiny');
 const buttonSound = document.querySelector('.btn-sound');
+const pokedexScreen = document.getElementById('pokedexScreen');
+const pokemonStage = document.querySelector('.pokemon-stage');
 
 const MAX_POKEMON = 1025;
 
@@ -30,8 +32,11 @@ let currentPokemonData = null;
 let isShiny = false;
 
 let soundEnabled = readJSON('pokedexSound', true);
-buttonSound.textContent = soundEnabled ? '🔊' : '🔇';
-buttonSound.classList.toggle('muted', !soundEnabled);
+const renderSoundButton = () => {
+    buttonSound.innerHTML = getIcon(soundEnabled ? 'soundOn' : 'soundOff');
+    buttonSound.setAttribute('aria-pressed', String(soundEnabled));
+};
+renderSoundButton();
 
 // Conquistas de exploração: lembra quais Pokémon já foram vistos.
 const VIEWED_KEY = 'pokedexViewedIds';
@@ -54,6 +59,20 @@ const setShinyState = (shiny) => {
     isShiny = shiny;
     pokemonImage.src = getSpriteUrl(currentPokemonData, shiny);
     pokemonImage.classList.toggle('shiny-glow', shiny);
+    buttonShiny.setAttribute('aria-pressed', String(shiny));
+};
+
+// O número vai no texto do visor e também em --value, que desenha a barra.
+const setStat = (el, value) => {
+    el.textContent = value;
+    el.closest('.stat').style.setProperty('--value', value || 0);
+};
+
+const statElements = [pokemonHp, pokemonAtk, pokemonDef, pokemonSatk, pokemonSdef, pokemonSpd];
+
+const showName = (text, isMessage = false) => {
+    pokemonName.textContent = text;
+    pokemonName.classList.toggle('is-message', isMessage);
 };
 
 const applyTypeBadge = (el, type) => {
@@ -94,7 +113,10 @@ const fetchPokemon = async (pokemon) => {
 
 const renderPokemon = async (pokemon) => {
     const currentRequest = ++requestId;
-    pokemonName.innerHTML = 'Loading . . .';
+    showName('Carregando…', true);
+    pokemonNumber.textContent = '';
+    pokedexScreen.classList.add('loading');
+    pokemonStage.classList.remove('not-found');
 
     let data;
     try {
@@ -105,6 +127,7 @@ const renderPokemon = async (pokemon) => {
 
     // A newer request started while this one was in flight — ignore this result.
     if (currentRequest !== requestId) return;
+    pokedexScreen.classList.remove('loading');
 
     if (data) {
         currentPokemonData = data;
@@ -117,18 +140,15 @@ const renderPokemon = async (pokemon) => {
             pokemonType1.innerHTML = '';
             pokemonType1.style.display = 'none';
         }
-        pokemonName.innerHTML = data.name;
-        pokemonNumber.innerHTML = data.id;
+        pokemonStage.style.setProperty('--type', getTypeColor(data.types[0].type.name));
+        pokemonType0.style.display = '';
+        showName(data.name);
+        pokemonNumber.textContent = `#${String(data.id).padStart(3, '0')}`;
 
         const foundShinyByLuck = Math.random() < SHINY_EASTER_EGG_CHANCE;
         setShinyState(foundShinyByLuck);
         pokemonImage.alt = data.name;
-        pokemonHp.innerHTML = data.stats[0].base_stat;
-        pokemonAtk.innerHTML = data.stats[1].base_stat;
-        pokemonDef.innerHTML = data.stats[2].base_stat;
-        pokemonSatk.innerHTML = data.stats[3].base_stat;
-        pokemonSdef.innerHTML = data.stats[4].base_stat;
-        pokemonSpd.innerHTML = data.stats[5].base_stat;
+        statElements.forEach((el, index) => setStat(el, data.stats[index].base_stat));
         input.value = '';
         searchPokemon = data.id
         playCry(data);
@@ -136,11 +156,16 @@ const renderPokemon = async (pokemon) => {
         if (foundShinyByLuck) unlockAchievement('shiny_luck');
     } else {
         currentPokemonData = null;
-        pokemonImage.src = './images/icons8-error-96.png';
-        pokemonImage.alt = 'pokemon not found';
+        pokemonImage.src = '';
+        pokemonImage.alt = '';
+        pokemonImage.classList.remove('shiny-glow');
+        buttonShiny.setAttribute('aria-pressed', 'false');
+        pokemonType0.style.display = 'none';
         pokemonType1.style.display = 'none';
-        pokemonNumber.innerHTML = '';
-        pokemonName.innerHTML = 'Not found :c';
+        pokemonStage.style.removeProperty('--type');
+        pokemonStage.classList.add('not-found');
+        statElements.forEach((el) => setStat(el, ''));
+        showName('Não encontrado. Tente outro nome ou número.', true);
     }
 }
 
@@ -171,8 +196,7 @@ buttonShiny.addEventListener('click', () => {
 
 buttonSound.addEventListener('click', () => {
     soundEnabled = !soundEnabled;
-    buttonSound.textContent = soundEnabled ? '🔊' : '🔇';
-    buttonSound.classList.toggle('muted', !soundEnabled);
+    renderSoundButton();
     writeJSON('pokedexSound', soundEnabled);
 })
 

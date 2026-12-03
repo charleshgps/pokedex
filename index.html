@@ -3,19 +3,21 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- LINKS -->
     <link rel="icon" href="./favicons/favicon-16x16.png">
-    <link rel="stylesheet" href="./css/styles.css">
-    <link rel="stylesheet" href="./css/media.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Jersey+15&display=swap">
     <link rel="stylesheet" href="./css/theme.css">
+    <link rel="stylesheet" href="./css/styles.css">
     <link rel="stylesheet" href="./css/screens.css">
     <link rel="stylesheet" href="./css/battle.css">
     <link rel="stylesheet" href="./css/quiz.css">
     <link rel="stylesheet" href="./css/achievements.css">
     <!-- SCRIPT -->
     <script defer src="./js/utils.js"></script>
+    <script defer src="./js/icons.js"></script>
     <script defer src="./js/type-colors.js"></script>
     <script defer src="./js/achievements.js"></script>
     <script defer src="./js/theme.js"></script>
@@ -23,146 +25,172 @@
     <script defer src="./js/battle.js"></script>
     <script defer src="./js/quiz.js"></script>
     <script defer src="./js/navigation.js"></script>
-    <title>Pokedex</title>
+    <title>Pokédex</title>
 </head>
 
 <body>
     <section class="screen menu-screen active" id="menuScreen">
-        <div class="menu-card">
-            <button type="button" class="icon-btn theme-toggle" id="themeToggle" title="Alternar tema">☀️</button>
-            <div class="menu-pokeball"></div>
-            <h1 class="menu-title">Pokédex</h1>
-            <p class="menu-subtitle">Explore, batalhe, divirta-se</p>
-            <div class="menu-buttons">
-                <button type="button" class="button menu-btn" id="goPokedex">📖 Pokédex</button>
-                <button type="button" class="button menu-btn menu-btn-battle" id="goBattle">⚔️ Batalha</button>
-                <button type="button" class="button menu-btn menu-btn-quiz" id="goQuiz">🎯 Quiz</button>
-                <button type="button" class="button menu-btn menu-btn-achievements" id="goAchievements">🏆 Conquistas</button>
+        <div class="device">
+            <header class="device-top">
+                <span class="lens" aria-hidden="true"></span>
+                <span class="leds" aria-hidden="true"><i></i><i></i><i></i></span>
+                <button type="button" class="round-btn device-top-end" id="themeToggle" aria-label="Alternar tema" title="Alternar tema"></button>
+            </header>
+
+            <div class="bezel">
+                <div class="lcd habitat menu-lcd">
+                    <h1 class="menu-title">Pokédex</h1>
+                    <img class="menu-sprite" id="menuSprite" alt="">
+                </div>
             </div>
+
+            <nav class="menu-buttons">
+                <button type="button" class="key menu-btn menu-btn-pokedex" id="goPokedex" data-icon="book">Pokédex</button>
+                <button type="button" class="key menu-btn menu-btn-battle" id="goBattle" data-icon="swords">Batalha</button>
+                <button type="button" class="key menu-btn menu-btn-quiz" id="goQuiz" data-icon="question">Quiz</button>
+                <button type="button" class="key menu-btn menu-btn-achievements" id="goAchievements" data-icon="medal">Conquistas</button>
+            </nav>
         </div>
     </section>
 
     <section class="screen pokedex-screen" id="pokedexScreen">
-        <div class="pokedex-topbar">
-            <button type="button" class="button btn-back" data-back>🏠 Menu</button>
-            <div class="fun_toolbar">
-                <button type="button" class="icon-btn btn-shiny" title="Alternar sprite shiny">✨</button>
-                <button type="button" class="icon-btn btn-sound" title="Ativar/desativar som">🔊</button>
-            </div>
-        </div>
+        <main class="device">
+            <header class="device-top">
+                <span class="lens" aria-hidden="true"></span>
+                <span class="leds" aria-hidden="true"><i></i><i></i><i></i></span>
+                <button type="button" class="key key-small device-top-end" data-back data-icon="back">Menu</button>
+            </header>
 
-        <main>
-            <div class="pokemon_types">
-                <span class="pokemon_type0"></span>
-                <span class="pokemon_type1"></span>
+            <div class="bezel">
+                <div class="lcd habitat pokemon-stage">
+                    <div class="pokemon_types">
+                        <span class="pokemon_type0"></span>
+                        <span class="pokemon_type1"></span>
+                    </div>
+                    <img src="" alt="" class="pokemon_image">
+                </div>
+                <h1 class="pokemon_data" aria-live="polite">
+                    <span class="pokemon_number"></span>
+                    <span class="pokemon_name"></span>
+                </h1>
             </div>
-            <img src="" alt="pokemon" class="pokemon_image">
-            <h1 class="pokemon_data">
-                <span class="pokemon_number"> </span> -
-                <span class="pokemon_name"> </span>
-            </h1>
 
-            <form class="form">
-                <input type="search" class="input_search" placeholder="&#128269; Nome ou número" required />
-                <table class="table">
-                    <tr>
-                        <th>HP</th>
-                        <th>ATK</th>
-                        <th>DEF</th>
-                        <th>S ATK</th>
-                        <th>S DEF</th>
-                        <th>SPD</th>
-                    </tr>
-                    <tr>
-                        <td><span class="hp"></span></td>
-                        <td><span class="atk"></span></td>
-                        <td><span class="def"></span></td>
-                        <td><span class="satk"></span></td>
-                        <td><span class="sdef"></span></td>
-                        <td><span class="spd"></span></td>
-                    </tr>
-                </table>
+            <form class="form search-row">
+                <input type="search" class="field input_search" placeholder="Nome ou número" aria-label="Nome ou número do Pokémon" required>
+                <button type="submit" class="key key-yellow">Buscar</button>
             </form>
-            <div class="buttons">
-                <button class="button btn-prev"> &lt Prev </button>
-                <button class="button btn-next"> Next &gt </button>
+
+            <dl class="readout stats">
+                <div class="stat"><dt>HP</dt><dd><span class="hp"></span></dd></div>
+                <div class="stat"><dt>Ataque</dt><dd><span class="atk"></span></dd></div>
+                <div class="stat"><dt>Defesa</dt><dd><span class="def"></span></dd></div>
+                <div class="stat"><dt>Atq. especial</dt><dd><span class="satk"></span></dd></div>
+                <div class="stat"><dt>Def. especial</dt><dd><span class="sdef"></span></dd></div>
+                <div class="stat"><dt>Velocidade</dt><dd><span class="spd"></span></dd></div>
+            </dl>
+
+            <div class="pad">
+                <button type="button" class="key btn-prev" data-icon="left">Anterior</button>
+                <button type="button" class="round-btn btn-shiny" aria-label="Alternar sprite shiny" title="Alternar sprite shiny" aria-pressed="false" data-icon="sparkle"></button>
+                <button type="button" class="round-btn btn-sound" aria-label="Som" title="Ativar ou desativar o som"></button>
+                <button type="button" class="key btn-next" data-icon="right">Próximo</button>
             </div>
-
-
-            <img src="./images/pokedex.png" alt="Pokedex" class="pokedex">
         </main>
     </section>
 
     <section class="screen battle-screen" id="battleScreen">
-        <button type="button" class="button btn-back" data-back>🏠 Menu</button>
+        <div class="device device-wide">
+            <header class="device-top">
+                <span class="lens" aria-hidden="true"></span>
+                <span class="leds" aria-hidden="true"><i></i><i></i><i></i></span>
+                <button type="button" class="key key-small device-top-end" data-back data-icon="back">Menu</button>
+            </header>
 
-        <section class="battle-arena" id="battleArena">
-            <h2 class="battle-title">Arena de Batalha ⚔️</h2>
-            <p class="battle-subtitle">Monte um time de 1 a 6 Pokémon pra cada lado</p>
+            <section class="bezel battle-arena" id="battleArena">
+                <h2 class="screen-title">Arena de batalha</h2>
+                <p class="screen-hint">Monte um time de 1 a 6 Pokémon para cada lado.</p>
 
-            <div class="fighters-row">
-                <div class="fighter-picker">
-                    <form class="fighter-form" id="fighter1Form">
-                        <input type="search" class="battle-input" id="fighter1Input" placeholder="Adicionar Pokémon" required>
-                        <button type="submit" class="button btn-load">+ Add</button>
-                    </form>
-                    <div class="fighter-card" id="fighter1Card">
-                        <p class="fighter-placeholder">❔<br>Monte seu time (1 a 6)</p>
+                <div class="fighters-row">
+                    <div class="fighter-picker side-one">
+                        <h3 class="side-name">Time 1</h3>
+                        <div class="fighter-card habitat" id="fighter1Card">
+                            <p class="fighter-placeholder">Time vazio</p>
+                        </div>
+                        <div class="roster-strip" id="roster1Strip"></div>
+                        <form class="fighter-form" id="fighter1Form">
+                            <input type="search" class="field battle-input" id="fighter1Input" placeholder="Pokémon" aria-label="Nome ou número do Pokémon para o time 1" required>
+                            <button type="submit" class="key">Adicionar</button>
+                        </form>
                     </div>
-                    <div class="roster-strip" id="roster1Strip"></div>
-                </div>
 
-                <span class="vs-badge">VS</span>
+                    <span class="vs-badge" aria-hidden="true">VS</span>
 
-                <div class="fighter-picker">
-                    <form class="fighter-form" id="fighter2Form">
-                        <input type="search" class="battle-input" id="fighter2Input" placeholder="Adicionar Pokémon" required>
-                        <button type="submit" class="button btn-load">+ Add</button>
-                    </form>
-                    <div class="fighter-card" id="fighter2Card">
-                        <p class="fighter-placeholder">❔<br>Monte seu time (1 a 6)</p>
+                    <div class="fighter-picker side-two">
+                        <h3 class="side-name">Time 2</h3>
+                        <div class="fighter-card habitat" id="fighter2Card">
+                            <p class="fighter-placeholder">Time vazio</p>
+                        </div>
+                        <div class="roster-strip" id="roster2Strip"></div>
+                        <form class="fighter-form" id="fighter2Form">
+                            <input type="search" class="field battle-input" id="fighter2Input" placeholder="Pokémon" aria-label="Nome ou número do Pokémon para o time 2" required>
+                            <button type="submit" class="key">Adicionar</button>
+                        </form>
                     </div>
-                    <div class="roster-strip" id="roster2Strip"></div>
                 </div>
-            </div>
+            </section>
 
             <div class="battle-actions">
-                <button type="button" class="button btn-fight" id="fightButton" disabled>Lutar! 🔥</button>
-                <button type="button" class="button btn-reset" id="resetTeamsButton">🔄 Reiniciar times</button>
+                <button type="button" class="key key-yellow btn-fight" id="fightButton" disabled>Lutar</button>
+                <button type="button" class="key" id="resetTeamsButton">Reiniciar times</button>
             </div>
 
-            <div class="battle-log" id="battleLog"></div>
-        </section>
+            <div class="readout battle-log" id="battleLog" aria-live="polite"></div>
+        </div>
     </section>
 
     <section class="screen quiz-screen" id="quizScreen">
-        <button type="button" class="button btn-back" data-back>🏠 Menu</button>
+        <div class="device">
+            <header class="device-top">
+                <span class="lens" aria-hidden="true"></span>
+                <span class="leds" aria-hidden="true"><i></i><i></i><i></i></span>
+                <button type="button" class="key key-small device-top-end" data-back data-icon="back">Menu</button>
+            </header>
 
-        <div class="quiz-card">
-            <h2 class="quiz-title">Quem é esse Pokémon? 🎯</h2>
-            <p class="quiz-score">Acertos: <span id="quizScore">0</span> · Sequência: <span id="quizStreak">0</span></p>
-
-            <div class="quiz-silhouette-wrap">
-                <img id="quizImage" class="quiz-silhouette" src="" alt="Pokémon misterioso">
+            <div class="bezel">
+                <h2 class="screen-title">Quem é esse Pokémon?</h2>
+                <div class="lcd quiz-silhouette-wrap">
+                    <img id="quizImage" class="quiz-silhouette" src="" alt="Pokémon misterioso">
+                </div>
+                <p class="quiz-feedback" id="quizFeedback" aria-live="polite"></p>
             </div>
 
-            <form class="quiz-form" id="quizForm">
-                <input type="text" id="quizInput" class="battle-input" placeholder="Nome do Pokémon" autocomplete="off" required>
-                <button type="submit" class="button btn-load">Palpite</button>
+            <form class="search-row" id="quizForm">
+                <input type="text" id="quizInput" class="field" placeholder="Nome do Pokémon" aria-label="Seu palpite" autocomplete="off" required>
+                <button type="submit" class="key key-yellow">Palpitar</button>
             </form>
 
-            <p class="quiz-feedback" id="quizFeedback"></p>
-            <button type="button" class="button btn-fight" id="quizNext" hidden>Próximo ➡️</button>
+            <div class="readout quiz-score">
+                <p>Acertos <span id="quizScore">0</span></p>
+                <p>Sequência <span id="quizStreak">0</span></p>
+            </div>
+
+            <button type="button" class="key quiz-next" id="quizNext" hidden>Próximo Pokémon</button>
         </div>
     </section>
 
     <section class="screen achievements-screen" id="achievementsScreen">
-        <button type="button" class="button btn-back" data-back>🏠 Menu</button>
+        <div class="device device-medium">
+            <header class="device-top">
+                <span class="lens" aria-hidden="true"></span>
+                <span class="leds" aria-hidden="true"><i></i><i></i><i></i></span>
+                <button type="button" class="key key-small device-top-end" data-back data-icon="back">Menu</button>
+            </header>
 
-        <div class="achievements-card">
-            <h2 class="achievements-title">Conquistas 🏆</h2>
-            <p class="achievements-count" id="achievementsCount">0 / 0</p>
-            <div class="achievements-grid" id="achievementsGrid"></div>
+            <div class="bezel">
+                <h2 class="screen-title">Conquistas</h2>
+                <p class="screen-hint"><span id="achievementsCount">0 / 0</span> insígnias no estojo</p>
+                <div class="achievements-grid" id="achievementsGrid"></div>
+            </div>
         </div>
     </section>
 </body>

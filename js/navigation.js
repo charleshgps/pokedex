@@ -15,6 +15,15 @@ const showScreen = (name) => {
     window.scrollTo(0, 0);
 };
 
+// Mascote da tela do menu: um sprite animado sorteado a cada visita.
+const menuSprite = document.getElementById('menuSprite');
+const showMenuSprite = () => {
+    const id = 1 + Math.floor(Math.random() * 649); // só há GIFs até a 5ª geração
+    menuSprite.src = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/${id}.gif`;
+};
+menuSprite.addEventListener('error', () => menuSprite.removeAttribute('src'));
+showMenuSprite();
+
 document.getElementById('goPokedex').addEventListener('click', () => showScreen('pokedex'));
 document.getElementById('goBattle').addEventListener('click', () => showScreen('battle'));
 document.getElementById('goAchievements').addEventListener('click', () => {
@@ -27,5 +36,8 @@ document.getElementById('goQuiz').addEventListener('click', () => {
 });
 
 document.querySelectorAll('[data-back]').forEach((button) => {
-    button.addEventListener('click', () => showScreen('menu'));
+    button.addEventListener('click', () => {
+        showMenuSprite();
+        showScreen('menu');
+    });
 });

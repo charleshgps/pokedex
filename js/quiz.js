@@ -9,6 +9,8 @@ const quizNext = document.getElementById('quizNext');
 const quizScoreEl = document.getElementById('quizScore');
 const quizStreakEl = document.getElementById('quizStreak');
 
+const quizScreenEl = document.getElementById('quizScreen');
+
 const QUIZ_CORRECT_KEY = 'pokedexQuizCorrectTotal';
 const MAX_QUIZ_POKEMON = 1025;
 
@@ -28,6 +30,7 @@ const loadQuizRound = async () => {
     quizInput.value = '';
     quizInput.disabled = false;
     quizImage.src = '';
+    quizScreenEl.classList.add('loading');
 
     const id = 1 + Math.floor(Math.random() * MAX_QUIZ_POKEMON);
     try {
@@ -39,8 +42,10 @@ const loadQuizRound = async () => {
             || data.sprites.versions['generation-v']['black-white'].animated.front_default;
         quizInput.focus();
     } catch (error) {
-        quizFeedback.textContent = 'Erro ao carregar o Pokémon misterioso, tente de novo.';
+        quizFeedback.textContent = 'Não foi possível carregar. Tente de novo.';
+        quizNext.hidden = false;
     }
+    quizScreenEl.classList.remove('loading');
 };
 
 quizForm.addEventListener('submit', (event) => {
@@ -58,12 +63,12 @@ quizForm.addEventListener('submit', (event) => {
         quizStreak += 1;
         quizCorrectTotal += 1;
         writeJSON(QUIZ_CORRECT_KEY, quizCorrectTotal);
-        quizFeedback.textContent = `✅ Isso mesmo, é ${capitalize(currentAnswer)}!`;
+        quizFeedback.textContent = `Isso mesmo, é ${capitalize(currentAnswer)}!`;
         quizFeedback.className = 'quiz-feedback correct';
         if (quizCorrectTotal >= 5) unlockAchievement('quiz_5');
     } else {
         quizStreak = 0;
-        quizFeedback.textContent = `❌ Não! Era ${capitalize(currentAnswer)}.`;
+        quizFeedback.textContent = `Não! Era ${capitalize(currentAnswer)}.`;
         quizFeedback.className = 'quiz-feedback wrong';
     }
 

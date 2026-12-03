@@ -1,64 +1,56 @@
-.quiz-card {
-    width: min(92vw, 420px);
-    margin: 12px auto 40px;
-    padding: 20px;
-    background-color: var(--surface);
-    border: 3px solid #333;
-    border-radius: 16px;
-    box-shadow: -4px 5px 0 #888, -7px 9px 0 #333;
-    text-align: center;
-}
-
-.quiz-title {
-    color: var(--text-primary);
-}
-
-.quiz-score {
-    color: var(--text-muted);
-    font-size: 0.9rem;
-    margin: 6px 0 16px;
-}
-
+/* Fundo de raios do clássico "Quem é esse Pokémon?" */
 .quiz-silhouette-wrap {
-    width: 160px;
-    height: 160px;
-    margin: 0 auto 16px;
-    background-color: var(--surface-alt);
-    border: 2px solid #333;
-    border-radius: 10px;
+    height: 240px;
     display: flex;
     align-items: center;
     justify-content: center;
+    background:
+        radial-gradient(circle, #eaf8ff 0 24%, rgba(234, 248, 255, 0) 60%),
+        repeating-conic-gradient(from 4deg, #2d6fd6 0 9deg, #62b5f2 9deg 18deg);
 }
 
 .quiz-silhouette {
-    width: 130px;
-    height: 130px;
+    width: 190px;
+    height: 190px;
     object-fit: contain;
     image-rendering: pixelated;
     filter: brightness(0);
-    transition: filter 0.5s ease;
+}
+
+.quiz-silhouette[src=""] {
+    visibility: hidden;
 }
 
 .quiz-silhouette.revealed {
     filter: none;
-}
-
-.quiz-form {
-    display: flex;
-    gap: 8px;
+    transition: filter 0.5s ease;
 }
 
 .quiz-feedback {
     min-height: 1.4em;
-    margin: 12px 0;
-    font-weight: 600;
+    text-align: center;
+    font-family: var(--font-screen);
+    font-size: 1.6rem;
 }
 
 .quiz-feedback.correct {
-    color: #2e9e4f;
+    color: var(--good);
 }
 
 .quiz-feedback.wrong {
-    color: #e74c3c;
+    color: var(--bad);
+}
+
+.quiz-score {
+    display: flex;
+    justify-content: space-around;
+    gap: 12px;
+    font-size: 1.05rem;
+}
+
+.quiz-score span {
+    margin-left: 6px;
+    font-family: var(--font-screen);
+    font-size: 1.8rem;
+    color: var(--readout-glow);
 }

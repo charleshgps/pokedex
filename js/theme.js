@@ -5,7 +5,7 @@ const themeToggleButton = document.getElementById('themeToggle');
 
 const applyTheme = (theme) => {
     document.documentElement.setAttribute('data-theme', theme);
-    themeToggleButton.textContent = theme === 'dark' ? '🌙' : '☀️';
+    themeToggleButton.innerHTML = getIcon(theme === 'dark' ? 'moon' : 'sun');
 };
 
 let currentTheme = readJSON(THEME_KEY, 'light');

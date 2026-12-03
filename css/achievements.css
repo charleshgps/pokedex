@@ -1,87 +1,98 @@
-.achievements-card {
-    width: min(92vw, 560px);
-    margin: 12px auto 40px;
-    padding: 20px;
-    background-color: var(--surface);
-    border: 3px solid #333;
-    border-radius: 16px;
-    box-shadow: -4px 5px 0 #888, -7px 9px 0 #333;
-    text-align: center;
-}
-
-.achievements-title {
-    color: var(--text-primary);
-}
-
-.achievements-count {
-    color: var(--text-muted);
-    margin: 4px 0 16px;
-}
-
+/* Estojo de insígnias: cada conquista é um encaixe; o vazio fica pontilhado. */
 .achievements-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-    gap: 12px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px 8px;
+    padding: 18px 10px;
+    background: #2a2740;
+    color: #f2f0fa;
+    border: 3px solid var(--ink);
+    border-radius: 8px;
 }
 
 .achievement-card {
-    border: 2px solid #333;
-    border-radius: 10px;
-    padding: 12px 8px;
-    background-color: var(--surface-alt);
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 4px;
+    gap: 6px;
+    min-width: 0;
     text-align: center;
 }
 
-.achievement-card.locked {
-    opacity: 0.5;
+.achievement-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 64px;
+    font-size: 1.7rem;
+    border-radius: 50%;
+}
+
+.unlocked .achievement-icon {
+    color: #1d1a2b;
+    background: radial-gradient(circle at 35% 28%, #fff3c2, var(--yellow) 45%, #c8890a);
+    border: 3px solid #fff;
+    box-shadow: 0 4px 0 rgba(0, 0, 0, 0.45);
+}
+
+.locked .achievement-icon {
+    color: #8782a8;
+    background: #1c1a2d;
+    border: 3px dashed #6a6590;
 }
 
 .achievement-card strong {
-    font-size: 0.85rem;
-    color: var(--text-primary);
+    font-size: 1rem;
+    line-height: 1.15;
 }
 
 .achievement-card p {
-    font-size: 0.7rem;
-    color: var(--text-muted);
-    margin: 0;
+    font-size: 0.85rem;
+    font-weight: 500;
+    line-height: 1.25;
+    color: #bfbbd8;
 }
 
-.achievement-icon {
-    font-size: 1.8rem;
+@media (max-width: 380px) {
+    .achievements-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
 }
 
-/* Toast de conquista desbloqueada */
+/* Aviso de conquista desbloqueada */
 
 .achievement-toast {
     position: fixed;
     left: 50%;
-    bottom: 24px;
-    transform: translate(-50%, 100px);
+    bottom: 20px;
+    width: max-content;
+    max-width: calc(100vw - 24px);
     display: flex;
     align-items: center;
     gap: 12px;
-    background-color: #2c2c2c;
-    color: #fff;
-    padding: 12px 20px;
+    padding: 12px 18px;
+    background: var(--readout);
+    color: var(--readout-text);
+    border: 3px solid var(--ink);
     border-radius: 10px;
-    border: 2px solid #111;
     box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
     opacity: 0;
-    transition: transform 0.35s ease, opacity 0.35s ease;
+    visibility: hidden;
+    transform: translate(-50%, 40px);
+    transition: transform 0.35s ease, opacity 0.35s ease, visibility 0.35s;
     z-index: 50;
-    font-size: 0.85rem;
+    pointer-events: none;
 }
 
 .achievement-toast.show {
-    transform: translate(-50%, 0);
     opacity: 1;
+    visibility: visible;
+    transform: translate(-50%, 0);
 }
 
-.achievement-toast-icon {
-    font-size: 1.6rem;
+.achievement-toast .icon {
+    width: 32px;
+    height: 32px;
+    color: var(--yellow);
 }
