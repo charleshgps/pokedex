@@ -29,6 +29,8 @@ Se falhar, as imagens das telas ficam anexadas à execução por 7 dias (artefat
 | `batalha.test.js` | batalha jogável, dificuldades, análise do time |
 | `captura-duelo.test.js` | Captura e duelo para duas pessoas |
 | `nomes.test.js` | Pokémon com formas: busca e exibição pelo nome da espécie |
+| `falhas.test.js` | rede lenta ou falhando e ações que se atropelam |
+| `offline.test.js` | o que o service worker guarda |
 | `pokemon-do-dia.test.js` | desafio diário (com o relógio fixado) |
 | `aparelho.test.js` | todas as telas em celular e computador, modo offline |
 

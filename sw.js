@@ -5,7 +5,7 @@
 //
 // Bump a versão do cache (vX) sempre que a lista de arquivos do app mudar,
 // pra forçar os clientes antigos a buscar tudo de novo.
-const SHELL_CACHE = 'pokedex-shell-v9';
+const SHELL_CACHE = 'pokedex-shell-v10';
 const DATA_CACHE = 'pokedex-data-v1';
 
 const SHELL_FILES = [
@@ -77,30 +77,62 @@ const isSameOrigin = (url) => url.origin === self.location.origin;
 
 // App shell: cache primeiro (rápido e funciona offline), atualiza em
 // segundo plano quando a rede está disponível.
-const handleShellRequest = async (request) => {
+const handleShellRequest = async (event) => {
+    const { request } = event;
     const cached = await caches.match(request);
     const networkFetch = fetch(request).then((response) => {
-        if (response && response.ok) {
-            caches.open(SHELL_CACHE).then((cache) => cache.put(request, response.clone()));
+        if (response && response.status === 200) {
+            // a cópia tem que sair antes de a página começar a ler a resposta
+            const copy = response.clone();
+            event.waitUntil(caches.open(SHELL_CACHE).then((cache) => cache.put(request, copy)));
         }
         return response;
-    }).catch(() => null);
+    });
 
-    return cached || networkFetch || fetch(request);
+    if (cached) {
+        event.waitUntil(networkFetch.catch(() => {}));
+        return cached;
+    }
+    return networkFetch;
+};
+
+const storeData = (request, response) => caches.open(DATA_CACHE)
+    .then((cache) => cache.put(request, response));
+
+const matchData = (request) => caches.match(request, { cacheName: DATA_CACHE, ignoreVary: true });
+
+// Imagens e sons de outro site chegam sem CORS e a resposta vem "opaca": não dá
+// pra saber se deu certo nem vale a pena guardar. Por isso a cópia é pedida com
+// CORS, que os sprites e gritos da PokeAPI aceitam.
+const corsCopy = (url, options) => fetch(url, { mode: 'cors', credentials: 'omit', ...options });
+
+// O som costuma ser pedido em pedaços (206), que não dá pra guardar. Busca o
+// arquivo inteiro à parte, uma vez, sem passar pelo cache do navegador (que
+// já tem só os pedaços e às vezes não completa o resto).
+const keepWholeFile = async (request) => {
+    if (await matchData(request)) return;
+    const response = await corsCopy(request.url, { cache: 'no-store' });
+    if (response.status === 200) await storeData(request, response);
 };
 
 // Dados externos (PokeAPI, sprites, cries): tenta a rede primeiro (dado
 // sempre fresco), cai pro cache se estiver offline ou a API falhar.
-const handleDataRequest = async (request) => {
+const handleDataRequest = async (event) => {
+    const { request } = event;
+    const isImage = request.destination === 'image' && request.mode === 'no-cors';
     try {
-        const response = await fetch(request);
-        if (response && response.ok) {
-            const cache = await caches.open(DATA_CACHE);
-            cache.put(request, response.clone());
+        // sem CORS no outro lado, a imagem ainda carrega do jeito normal
+        const response = isImage
+            ? await corsCopy(request.url).catch(() => fetch(request))
+            : await fetch(request);
+        if (response.status === 200) {
+            event.waitUntil(storeData(request, response.clone()));
+        } else if (request.destination === 'audio' || request.destination === 'video') {
+            event.waitUntil(keepWholeFile(request).catch(() => {}));
         }
         return response;
     } catch (error) {
-        const cached = await caches.match(request, { cacheName: DATA_CACHE });
+        const cached = await matchData(request);
         if (cached) return cached;
         throw error;
     }
@@ -112,8 +144,8 @@ self.addEventListener('fetch', (event) => {
 
     const url = new URL(request.url);
     if (isSameOrigin(url)) {
-        event.respondWith(handleShellRequest(request));
+        event.respondWith(handleShellRequest(event));
     } else {
-        event.respondWith(handleDataRequest(request));
+        event.respondWith(handleDataRequest(event));
     }
 });

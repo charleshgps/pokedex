@@ -233,6 +233,8 @@ const submitGuess = async () => {
 
     const key = dailyToday;
     const species = await getSpeciesList();
+    const changedDay = () => key !== dailyToday || !daily;
+    if (changedDay()) return;
     const found = species.find((s) => normalizeGuess(s.name) === query || String(s.id) === query);
     const say = (messageKey) => {
         dailyMessageKey = messageKey;
@@ -250,7 +252,7 @@ const submitGuess = async () => {
     dailyScreen.dataset.busy = 'true';
     const data = await fetchJSON(`https://pokeapi.co/api/v2/pokemon/${found.id}`);
     delete dailyScreen.dataset.busy;
-    if (rollOverIfNewDay()) return;
+    if (rollOverIfNewDay() || changedDay()) return; // o chute era do desafio anterior
     if (!data) {
         say('daily.guessError');
         return;

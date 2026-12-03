@@ -121,9 +121,10 @@ const typeDamageRelationsCache = {};
 const getTypeDamageRelations = async (type) => {
     if (!typeDamageRelationsCache[type]) {
         const data = await fetchJSON(`https://pokeapi.co/api/v2/type/${type}`);
-        typeDamageRelationsCache[type] = data ? data.damage_relations : null;
+        // só grava o que deu certo: uma falha atrasada não apaga um sucesso
+        if (data) typeDamageRelationsCache[type] = data.damage_relations;
     }
-    return typeDamageRelationsCache[type];
+    return typeDamageRelationsCache[type] || null;
 };
 
 const renderWeaknesses = async (types, requestId) => {
@@ -135,8 +136,18 @@ const renderWeaknesses = async (types, requestId) => {
     Object.keys(TYPE_COLORS).forEach((type) => { multipliers[type] = 1; });
 
     const relationsList = await Promise.all(types.map(getTypeDamageRelations));
+    if (requestId !== detailsRequestId) return; // um Pokémon mais novo já foi carregado
+
+    // com um tipo faltando a tabela sairia errada
+    if (relationsList.some((relations) => !relations)) {
+        panel.innerHTML = `
+            <p class="empty-note">${t('pokedex.weaknessError')}</p>
+            <button type="button" class="key key-small" id="weaknessRetry">${t('collection.retry')}</button>`;
+        panel.querySelector('#weaknessRetry').addEventListener('click', () => renderWeaknesses(types, requestId));
+        return;
+    }
+
     relationsList.forEach((relations) => {
-        if (!relations) return;
         relations.double_damage_from.forEach((rel) => { multipliers[rel.name] *= 2; });
         relations.half_damage_from.forEach((rel) => { multipliers[rel.name] *= 0.5; });
         relations.no_damage_from.forEach((rel) => { multipliers[rel.name] *= 0; });
