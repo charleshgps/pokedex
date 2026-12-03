@@ -18,6 +18,8 @@ const ACHIEVEMENTS = [
     { id: 'campaign_champion', icon: 'medal' },
     { id: 'quiz_sound_5', icon: 'ear' },
     { id: 'quiz_speedster', icon: 'bolt' },
+    { id: 'first_capture', icon: 'ball' },
+    { id: 'capture_10', icon: 'folder' },
 ];
 
 const ACHIEVEMENTS_KEY = 'pokedexAchievements';
