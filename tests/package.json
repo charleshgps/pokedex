@@ -1,0 +1,14 @@
+{
+  "name": "pokedex-testes",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "test": "node --test --test-concurrency=1 \"*.test.js\""
+  },
+  "devDependencies": {
+    "playwright-core": "^1.65.2"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
