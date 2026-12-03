@@ -1,0 +1,150 @@
+/* "Eu jogo": escolhas antes da luta, teclas de golpe e análise do time. */
+.battle-setup,
+.difficulty-row,
+.play-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.difficulty-row[hidden],
+.play-panel[hidden],
+.team-analysis[hidden] {
+    display: none;
+}
+
+.setup-label {
+    color: #fff;
+    font-weight: 600;
+}
+
+.battle-setup .tab {
+    flex: 1;
+}
+
+.difficulty-desc {
+    color: #fff;
+    font-size: 0.95rem;
+}
+
+.play-prompt {
+    padding: 8px 12px;
+    font-family: var(--font-screen);
+    font-size: 1.4rem;
+    text-align: center;
+    background: var(--field);
+    border: 3px solid var(--ink);
+    border-radius: 8px;
+}
+
+.move-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.move-btn {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 8px;
+    min-width: 0;
+    padding: 8px;
+    text-align: left;
+    border-left: 10px solid var(--type);
+}
+
+.move-btn .type-badge {
+    flex-shrink: 0;
+}
+
+.move-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+}
+
+.move-info,
+.move-hint {
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+
+.move-hint {
+    font-weight: 700;
+}
+
+.switch-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    color: #fff;
+    font-weight: 600;
+}
+
+.switch-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.switch-btn img {
+    width: 32px;
+    height: 32px;
+    image-rendering: pixelated;
+}
+
+/* durante a luta jogada só ficam os dois lutadores, os golpes e o registro */
+.battle-screen.playing :is(.fighter-controls, .fighter-filters, .analyze-btn, .battle-setup, .battle-actions, .team-analysis, .tabs, .campaign-panel button, .screen-title, .screen-hint) {
+    display: none;
+}
+
+.team-analysis {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.threat-list {
+    display: grid;
+    gap: 8px;
+    list-style: none;
+}
+
+.threat-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 12px;
+}
+
+.suggestions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 14px;
+    padding-top: 10px;
+    border-top: 2px solid rgba(255, 255, 255, 0.2);
+}
+
+@media (max-width: 380px) {
+    .move-grid {
+        gap: 6px;
+    }
+
+    .move-btn {
+        gap: 5px;
+        padding: 6px 4px;
+        border-left-width: 7px;
+        font-size: 0.9rem;
+    }
+}
+
+/* se a contagem quebrar de linha, continua alinhada à direita */
+.threat-row > span:last-child {
+    margin-left: auto;
+}

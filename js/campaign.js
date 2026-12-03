@@ -88,6 +88,7 @@ if (battleModeCampaignBtn) battleModeCampaignBtn.addEventListener('click', () =>
 
 if (campaignRestartButton) {
     campaignRestartButton.addEventListener('click', () => {
+        if (battleInProgress) return;
         campaignStageIndex = 0;
         writeJSON(CAMPAIGN_STAGE_KEY, campaignStageIndex);
         updateCampaignLabel();
