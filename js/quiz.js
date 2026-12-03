@@ -49,6 +49,7 @@ let quizAnswered = false;
 let timedInterval = null;
 let timedTimeLeft = TIMED_DURATION;
 let timedScore = 0;
+let quizRound = 0; // resposta de rodada antiga é ignorada
 
 const playQuizCry = () => {
     if (!currentCryUrl) return;
@@ -61,6 +62,7 @@ const playQuizCry = () => {
 };
 
 const loadQuizRound = async () => {
+    const round = ++quizRound;
     quizAnswered = false;
     currentAnswer = null;
     currentCryUrl = null;
@@ -81,6 +83,7 @@ const loadQuizRound = async () => {
 
     const id = 1 + Math.floor(Math.random() * MAX_QUIZ_POKEMON);
     const data = await fetchPokemonData(id);
+    if (round !== quizRound) return;
     quizScreenEl.classList.remove('loading');
     if (!data) {
         quizFeedback.textContent = t('quiz.loadError');
@@ -92,7 +95,7 @@ const loadQuizRound = async () => {
     quizImage.src = data.sprites.front_default
         || data.sprites.versions['generation-v']['black-white'].animated.front_default;
     quizInput.focus();
-    if (isSound) playQuizCry();
+    if (isSound && activeScreen === 'quiz') playQuizCry();
 };
 
 quizForm.addEventListener('submit', (event) => {
@@ -216,6 +219,8 @@ const setQuizMode = (mode) => {
         if (btn) btn.classList.toggle('active', name === mode);
     });
     stopTimedCountdown();
+    quizRound += 1; // descarta o que ainda estiver chegando
+    quizScreenEl.classList.remove('loading');
 
     if (mode === 'timed') {
         showTimedIntro();

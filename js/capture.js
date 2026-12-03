@@ -30,10 +30,7 @@ const renderCapturePanel = () => {
 
 const loadWild = async (gen) => {
     const list = gen ? await getGenerationList(gen) : await getAllPokemonList();
-    if (list.length === 0) {
-        if (gen) delete genListCache[gen]; // falha não fica em cache
-        return null;
-    }
+    if (list.length === 0) return null;
     // pelo número: nas listas por geração o nome é o da espécie, não o do Pokémon
     const pick = list[Math.floor(Math.random() * list.length)];
     const [fighter, species] = await Promise.all([

@@ -56,3 +56,21 @@ const formatDateTime = (isoString) => {
         return isoString;
     }
 };
+
+// No WebKit, Enter num campo com lista de sugestões nem sempre envia o
+// formulário. Se o envio normal não acontecer, envia aqui.
+document.addEventListener('keydown', (event) => {
+    const input = event.target;
+    if (event.key !== 'Enter' || event.isComposing || !(input instanceof HTMLInputElement)) return;
+    if (!input.hasAttribute('list') || !input.form || !input.value.trim()) return;
+
+    const { form } = input;
+    let sent = false;
+    const markSent = () => { sent = true; };
+    form.addEventListener('submit', markSent, { once: true });
+    setTimeout(() => {
+        form.removeEventListener('submit', markSent);
+        const button = form.querySelector('button:not([type]), [type="submit"]');
+        if (!sent && !(button && button.disabled)) form.requestSubmit();
+    }, 0);
+}, true);

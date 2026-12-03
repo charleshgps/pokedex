@@ -194,19 +194,23 @@ const addFighterToTeam = async (team, input, card, strip) => {
     const query = input.value.trim();
     if (!query) return;
 
-    await team.ready; // espera o time salvo terminar de carregar
-
-    if (team.roster.length >= MAX_TEAM_SIZE) {
-        logMessage(t('battle.teamFullWarn', { max: MAX_TEAM_SIZE }));
-        return;
-    }
-
-    const wasEmpty = team.roster.length === 0;
-    if (wasEmpty) card.innerHTML = `<p class="fighter-placeholder">${t('battle.loadingFighter')}</p>`;
-
+    // lida antes de qualquer espera: reiniciar ou trocar de modo muda a versão
     const { version } = team;
+    const stale = () => version !== team.version || battleInProgress;
+    const isFull = () => {
+        if (team.roster.length < MAX_TEAM_SIZE) return false;
+        logMessage(t('battle.teamFullWarn', { max: MAX_TEAM_SIZE }));
+        return true;
+    };
+
+    await team.ready; // espera o time salvo terminar de carregar
+    if (stale() || isFull()) return;
+
+    if (team.roster.length === 0) card.innerHTML = `<p class="fighter-placeholder">${t('battle.loadingFighter')}</p>`;
+
     const fighter = await fetchFighter(query);
-    if (version !== team.version) return; // o time mudou enquanto buscava
+    if (stale() || isFull()) return;
+    const wasEmpty = team.roster.length === 0;
     if (!fighter) {
         if (wasEmpty) card.innerHTML = `<p class="fighter-placeholder">${t('battle.notFound')}</p>`;
         return;

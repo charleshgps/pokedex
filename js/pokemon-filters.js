@@ -87,27 +87,25 @@ const fetchPokemonData = async (query) => {
     return data ? asShortName(data) : null;
 };
 
-const typeListCache = {};
-const getTypeList = async (type) => {
-    if (!typeListCache[type]) {
-        typeListCache[type] = fetch(`https://pokeapi.co/api/v2/type/${type}`)
-            .then((res) => res.json())
-            .then((data) => data.pokemon.map((p) => ({ name: p.pokemon.name, id: idFromUrl(p.pokemon.url) })))
-            .catch(() => []);
+// Busca uma lista uma vez só por chave. Falha não fica em cache.
+const cachedList = (cache, key, url, toList) => {
+    if (!cache[key]) {
+        cache[key] = fetchJSON(url).then((data) => {
+            if (data) return toList(data);
+            delete cache[key];
+            return [];
+        });
     }
-    return typeListCache[type];
+    return cache[key];
 };
 
+const typeListCache = {};
+const getTypeList = (type) => cachedList(typeListCache, type, `https://pokeapi.co/api/v2/type/${type}`,
+    (data) => data.pokemon.map((p) => ({ name: p.pokemon.name, id: idFromUrl(p.pokemon.url) })));
+
 const genListCache = {};
-const getGenerationList = async (genId) => {
-    if (!genListCache[genId]) {
-        genListCache[genId] = fetch(`https://pokeapi.co/api/v2/generation/${genId}`)
-            .then((res) => res.json())
-            .then((data) => data.pokemon_species.map((p) => ({ name: p.name, id: idFromUrl(p.url) })))
-            .catch(() => []);
-    }
-    return genListCache[genId];
-};
+const getGenerationList = (genId) => cachedList(genListCache, genId, `https://pokeapi.co/api/v2/generation/${genId}`,
+    (data) => data.pokemon_species.map((p) => ({ name: p.name, id: idFromUrl(p.url) })));
 
 const getCategoryList = async (category) => {
     const matches = {

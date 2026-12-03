@@ -23,6 +23,7 @@ const fighter2ControlsFilters = document.getElementById('fighter2Controls-filter
 const campaignPanel = document.getElementById('campaignPanel');
 const campaignStageLabel = document.getElementById('campaignStageLabel');
 const campaignRestartButton = document.getElementById('campaignRestart');
+const campaignRetryButton = document.getElementById('campaignRetry');
 
 const CAMPAIGN_STAGE_KEY = 'pokedexCampaignStage';
 let campaignStageIndex = readJSON(CAMPAIGN_STAGE_KEY, 0);
@@ -58,18 +59,24 @@ const loadCampaignStage = async (index) => {
     roster2Strip.innerHTML = '';
     updateFightButtonState();
 
+    campaignRetryButton.hidden = true;
     const opponents = [];
     for (const name of stage.team) {
-        const fighter = await fetchFighter(name);
+        const fighter = await fetchFighter(name).catch(() => null);
         if (version !== team2.version) return; // saiu da campanha ou recarregou
         if (fighter) opponents.push(fighter);
     }
 
-    team2.roster = opponents;
-    if (team2.roster.length > 0) {
-        renderFighterCard(fighter2Card, team2.roster[0]);
-        renderRosterStrip(roster2Strip, team2);
+    // a fase só vale contra o time inteiro
+    if (opponents.length < stage.team.length) {
+        fighter2Card.innerHTML = `<p class="fighter-placeholder" data-i18n="campaign.loadError">${t('campaign.loadError')}</p>`;
+        campaignRetryButton.hidden = false;
+        return;
     }
+
+    team2.roster = opponents;
+    renderFighterCard(fighter2Card, team2.roster[0]);
+    renderRosterStrip(roster2Strip, team2);
     updateFightButtonState();
 };
 
@@ -99,6 +106,8 @@ const setBattleMode = (mode) => {
 Object.entries(battleModeButtons).forEach(([name, button]) => {
     button.addEventListener('click', () => setBattleMode(name));
 });
+
+campaignRetryButton.addEventListener('click', () => loadCampaignStage(campaignStageIndex));
 
 if (campaignRestartButton) {
     campaignRestartButton.addEventListener('click', () => {
