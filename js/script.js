@@ -16,6 +16,7 @@ const buttonPrev = document.querySelector('.btn-prev');
 const buttonNext = document.querySelector('.btn-next');
 const buttonShiny = document.querySelector('.btn-shiny');
 const buttonSound = document.querySelector('.btn-sound');
+const soundVolume = document.querySelector('.sound-volume');
 const pokedexScreen = document.getElementById('pokedexScreen');
 const pokemonStage = document.querySelector('.pokemon-stage');
 
@@ -37,6 +38,10 @@ const renderSoundButton = () => {
     buttonSound.setAttribute('aria-pressed', String(soundEnabled));
 };
 renderSoundButton();
+
+let cryVolume = readJSON('pokedexVolume', 50);
+soundVolume.value = cryVolume;
+soundVolume.disabled = !soundEnabled;
 
 // Conquistas de exploração: lembra quais Pokémon já foram vistos.
 const VIEWED_KEY = 'pokedexViewedIds';
@@ -63,17 +68,25 @@ const setShinyState = (shiny) => {
 };
 
 // O número vai no texto do visor e também em --value, que desenha a barra.
+const statElements = [pokemonHp, pokemonAtk, pokemonDef, pokemonSatk, pokemonSdef, pokemonSpd];
+
 const setStat = (el, value) => {
     el.textContent = value;
     el.closest('.stat').style.setProperty('--value', value || 0);
 };
 
-const statElements = [pokemonHp, pokemonAtk, pokemonDef, pokemonSatk, pokemonSdef, pokemonSpd];
-
-const showName = (text, isMessage = false) => {
-    pokemonName.textContent = text;
-    pokemonName.classList.toggle('is-message', isMessage);
+// Mensagens (carregando, não encontrado) guardam a chave pra acompanhar a
+// troca de idioma; nomes de Pokémon não têm chave.
+const showName = (text, messageKey) => {
+    pokemonName.textContent = messageKey ? t(messageKey) : text;
+    pokemonName.classList.toggle('is-message', !!messageKey);
+    pokemonName.dataset.messageKey = messageKey || '';
 };
+
+document.addEventListener('pokedex:langChange', () => {
+    const key = pokemonName.dataset.messageKey;
+    if (key) showName('', key);
+});
 
 const applyTypeBadge = (el, type) => {
     el.innerHTML = getTypeEnergySVG(type);
@@ -96,7 +109,7 @@ const playCry = (data) => {
     if (!cryUrl) return;
     try {
         const audio = new Audio(cryUrl);
-        audio.volume = 0.5;
+        audio.volume = cryVolume / 100;
         audio.play().catch(() => {});
     } catch (error) {
         // ignora falha de reprodução (política de autoplay, formato não suportado, etc.)
@@ -113,7 +126,7 @@ const fetchPokemon = async (pokemon) => {
 
 const renderPokemon = async (pokemon) => {
     const currentRequest = ++requestId;
-    showName('Carregando…', true);
+    showName('', 'pokedex.loadingName');
     pokemonNumber.textContent = '';
     pokedexScreen.classList.add('loading');
     pokemonStage.classList.remove('not-found');
@@ -154,6 +167,7 @@ const renderPokemon = async (pokemon) => {
         playCry(data);
         trackViewed(data.id);
         if (foundShinyByLuck) unlockAchievement('shiny_luck');
+        if (typeof renderPokemonDetails === 'function') renderPokemonDetails(data);
     } else {
         currentPokemonData = null;
         pokemonImage.src = '';
@@ -165,7 +179,8 @@ const renderPokemon = async (pokemon) => {
         pokemonStage.style.removeProperty('--type');
         pokemonStage.classList.add('not-found');
         statElements.forEach((el) => setStat(el, ''));
-        showName('Não encontrado. Tente outro nome ou número.', true);
+        showName('', 'pokedex.notFound');
+        if (typeof clearPokemonDetails === 'function') clearPokemonDetails();
     }
 }
 
@@ -197,7 +212,13 @@ buttonShiny.addEventListener('click', () => {
 buttonSound.addEventListener('click', () => {
     soundEnabled = !soundEnabled;
     renderSoundButton();
+    soundVolume.disabled = !soundEnabled;
     writeJSON('pokedexSound', soundEnabled);
+})
+
+soundVolume.addEventListener('input', () => {
+    cryVolume = Number(soundVolume.value);
+    writeJSON('pokedexVolume', cryVolume);
 })
 
 

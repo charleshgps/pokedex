@@ -1,0 +1,120 @@
+/* Painel de detalhes da Pokédex: Sobre, Fraquezas, Evolução e Favoritos. */
+
+.pokedex-extra {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.extra-tabs .tab {
+    padding-inline: 6px;
+}
+
+.bezel-plain {
+    padding: 14px;
+    background: var(--bezel);
+    border: 3px solid var(--ink);
+    border-radius: 8px;
+}
+
+.extra-panel {
+    display: none;
+    min-height: 96px;
+}
+
+.extra-panel.active {
+    display: block;
+}
+
+#extraPanelEvolution.active {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+
+.pokemon-description {
+    font-size: 1.05rem;
+    font-weight: 500;
+    line-height: 1.45;
+}
+
+.weakness-group + .weakness-group {
+    margin-top: 14px;
+}
+
+.weakness-label {
+    margin-bottom: 8px;
+}
+
+.weakness-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 2px;
+}
+
+.weakness-chip {
+    width: 32px;
+    height: 32px;
+}
+
+.evolution-stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+}
+
+.evolution-arrow {
+    display: flex;
+}
+
+.favorites-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+    gap: 8px;
+}
+
+.evolution-node,
+.favorite-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 6px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--bezel-text);
+    background: var(--field);
+    border: 2px solid var(--ink);
+    border-radius: 8px;
+    cursor: pointer;
+    overflow-wrap: anywhere;
+}
+
+.evolution-node {
+    width: 82px;
+}
+
+.evolution-node img,
+.favorite-item img {
+    width: 56px;
+    height: 56px;
+    object-fit: contain;
+    image-rendering: pixelated;
+}
+
+/* Evoluções com muitos ramos (ex: Eevee) viram duas colunas */
+.evolution-stage:has(> :nth-child(4)) {
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+}
+
+@media (max-width: 420px) {
+    .extra-tabs {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+    }
+}

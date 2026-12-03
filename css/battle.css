@@ -18,10 +18,18 @@
     }
 }
 
+.campaign-panel {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
 .fighters-row {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-    align-items: center;
+    align-items: start;
     gap: 12px;
 }
 
@@ -178,7 +186,21 @@
     flex: none;
 }
 
+.fighter-controls,
+.fighter-filters {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.filter-select {
+    flex: none;
+    padding-inline: 8px;
+}
+
 .vs-badge {
+    align-self: start;
+    margin-top: 140px;
     font-family: var(--font-screen);
     font-size: 2.2rem;
     font-weight: 400;
@@ -255,7 +277,9 @@
         font-size: 0.8rem;
     }
 
-    .fighter-form .field {
-        padding-inline: 8px;
+    .fighter-form .field,
+    .filter-select {
+        padding-inline: 4px;
+        font-size: 1rem;
     }
 }

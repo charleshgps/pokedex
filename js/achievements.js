@@ -1,16 +1,23 @@
 // Sistema de conquistas: desbloqueia badges conforme o uso do app e mostra
 // um toast. Progresso salvo no localStorage, sobrevive a reload.
 
+// name/desc apontam pra chaves de i18n.js (achievements.<id>.name/.desc)
+// em vez de texto fixo, pra a tela acompanhar o idioma escolhido.
 const ACHIEVEMENTS = [
-    { id: 'first_view', icon: 'book', name: 'Primeira Vista', desc: 'Veja seu primeiro Pokémon na Pokédex' },
-    { id: 'explorer_10', icon: 'bag', name: 'Explorador', desc: 'Veja 10 Pokémon diferentes' },
-    { id: 'explorer_50', icon: 'books', name: 'Mestre Pokédex', desc: 'Veja 50 Pokémon diferentes' },
-    { id: 'shiny_hunter', icon: 'sparkle', name: 'Caçador de Shiny', desc: 'Ative o modo shiny' },
-    { id: 'shiny_luck', icon: 'star', name: 'Sortudo', desc: 'Encontre um shiny raro por acaso (1 em 100!)' },
-    { id: 'first_battle', icon: 'swords', name: 'Primeira Luta', desc: 'Vença uma batalha' },
-    { id: 'battle_veteran', icon: 'trophy', name: 'Veterano de Batalha', desc: 'Vença 10 batalhas' },
-    { id: 'win_streak_3', icon: 'flame', name: 'Sequência Quente', desc: 'O mesmo Pokémon vence 3 batalhas seguidas' },
-    { id: 'quiz_5', icon: 'target', name: 'Bom Adivinhador', desc: 'Acerte 5 respostas no Quiz' },
+    { id: 'first_view', icon: 'book' },
+    { id: 'explorer_10', icon: 'bag' },
+    { id: 'explorer_50', icon: 'books' },
+    { id: 'shiny_hunter', icon: 'sparkle' },
+    { id: 'shiny_luck', icon: 'star' },
+    { id: 'first_battle', icon: 'swords' },
+    { id: 'battle_veteran', icon: 'trophy' },
+    { id: 'win_streak_3', icon: 'flame' },
+    { id: 'quiz_5', icon: 'target' },
+    { id: 'favorite_first', icon: 'heart' },
+    { id: 'favorite_10', icon: 'folder' },
+    { id: 'campaign_champion', icon: 'medal' },
+    { id: 'quiz_sound_5', icon: 'ear' },
+    { id: 'quiz_speedster', icon: 'bolt' },
 ];
 
 const ACHIEVEMENTS_KEY = 'pokedexAchievements';
@@ -24,8 +31,8 @@ const renderAchievementsScreen = () => {
         return `
             <div class="achievement-card ${unlocked ? 'unlocked' : 'locked'}">
                 <span class="achievement-icon">${getIcon(unlocked ? achievement.icon : 'lock')}</span>
-                <strong>${achievement.name}</strong>
-                <p>${achievement.desc}</p>
+                <strong>${t(`achievements.${achievement.id}.name`)}</strong>
+                <p>${t(`achievements.${achievement.id}.desc`)}</p>
             </div>
         `;
     }).join('');
@@ -39,7 +46,7 @@ const showAchievementToast = (achievement) => {
     toast.className = 'achievement-toast';
     toast.innerHTML = `
         ${getIcon(achievement.icon)}
-        <div><strong>Conquista desbloqueada!</strong><br>${achievement.name}</div>
+        <div><strong>${t('achievements.unlockedToast')}</strong><br>${t(`achievements.${achievement.id}.name`)}</div>
     `;
     document.body.appendChild(toast);
     requestAnimationFrame(() => toast.classList.add('show'));
@@ -59,4 +66,5 @@ const unlockAchievement = (id) => {
     renderAchievementsScreen();
 };
 
+document.addEventListener('pokedex:langChange', renderAchievementsScreen);
 renderAchievementsScreen();

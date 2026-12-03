@@ -68,6 +68,19 @@
     color: #1d1a2b;
 }
 
+.menu-btn-hall-of-fame {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    gap: 10px;
+    min-height: 60px;
+    background: #7a3f1d;
+}
+
+.lang-toggle {
+    font-size: 0.95rem;
+    font-weight: 700;
+}
+
 /* Tela da Pokédex */
 
 .pokemon-stage {
@@ -174,10 +187,10 @@
 }
 
 .stat dd span {
-    font-family: var(--font-screen);
-    font-size: 1.35rem;
-    font-weight: 400;
-    line-height: 1;
+    /* a fonte de pixel deixa 6 e 8 parecidos em corpo pequeno */
+    font-size: 1.1rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
     text-align: right;
     color: var(--readout-glow);
 }
@@ -193,23 +206,62 @@
     mask-image: repeating-linear-gradient(90deg, #000 0 6px, transparent 6px 8px);
 }
 
-.pad {
-    display: grid;
-    grid-template-columns: 1fr auto auto 1fr;
+.tool-row {
+    display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 12px;
 }
 
-.pad .key {
-    padding-inline: 8px;
+.btn-favorite[aria-pressed="true"] .icon {
+    fill: currentColor;
+}
+
+.btn-favorite:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.sound-volume {
+    flex: 1;
+    min-width: 0;
+    height: 44px;
+    accent-color: var(--yellow);
+    cursor: pointer;
+}
+
+.sound-volume:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.pad {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
 }
 
 .btn-next {
     flex-direction: row-reverse;
 }
 
-@media (max-width: 380px) {
-    .pad .key .icon {
-        display: none;
+/* Em telas largas o aparelho abre em duas metades, como um livro */
+.book-page {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+}
+
+@media (min-width: 900px) {
+    .device-book {
+        max-width: 880px;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: start;
+        column-gap: 24px;
+    }
+
+    .device-book .device-top {
+        grid-column: 1 / -1;
     }
 }

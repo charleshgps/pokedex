@@ -21,7 +21,8 @@ body {
 }
 
 button,
-input {
+input,
+select {
     font: inherit;
 }
 
@@ -321,6 +322,15 @@ input:focus-visible {
     cursor: not-allowed;
 }
 
+/* Amarelo translúcido sobre o vermelho vira laranja e parece ativo */
+.key-yellow:disabled {
+    color: #3d3a4f;
+    background: #c3bfce;
+    opacity: 1;
+    box-shadow: none;
+    transform: translateY(4px);
+}
+
 .field {
     flex: 1;
     min-width: 0;
@@ -344,11 +354,57 @@ input:focus-visible {
     gap: 10px;
 }
 
+.key-plain {
+    background: var(--field);
+    color: var(--bezel-text);
+}
+
+select.field {
+    cursor: pointer;
+}
+
+/* Abas */
+
+.tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.tab {
+    flex: 1 1 auto;
+    min-height: 40px;
+    padding: 6px 10px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #fff;
+    background: #33304a;
+    border: 3px solid var(--ink);
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.tab.active {
+    color: #1d1a2b;
+    background: var(--yellow);
+}
+
+.shell-title {
+    color: #fff;
+}
+
+.empty-note {
+    padding: 16px 8px;
+    text-align: center;
+    font-weight: 500;
+}
+
 /* Símbolos de tipo no estilo dos Símbolos de Energia do TCG: um círculo
    colorido e "glossy" com o glifo do tipo no meio. */
 .pokemon_type0,
 .pokemon_type1,
-.type-badge {
+.type-badge,
+.weakness-chip {
     width: 36px;
     height: 36px;
     flex-shrink: 0;
