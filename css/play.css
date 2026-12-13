@@ -98,7 +98,7 @@
 }
 
 /* durante a luta jogada só ficam os dois lutadores, os golpes e o registro */
-.battle-screen.playing :is(.fighter-controls, .fighter-filters, .analyze-btn, .battle-setup, .battle-actions, .team-analysis, .tabs, .campaign-panel button, .screen-title, .screen-hint) {
+.battle-screen.playing :is(.fighter-controls, .fighter-actions, .fighter-filters, .analyze-btn, .battle-setup, .battle-actions, .team-analysis, .tabs, .campaign-panel button, .screen-title, .screen-hint) {
     display: none;
 }
 
@@ -147,4 +147,62 @@
 /* se a contagem quebrar de linha, continua alinhada à direita */
 .threat-row > span:last-child {
     margin-left: auto;
+}
+
+/* banco e desistir na mesma linha; no espaço curto, só os ícones */
+@media (max-width: 899px), (max-height: 760px) {
+    .play-panel {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .play-panel > :is(.play-prompt, .move-grid, .ball-btn) {
+        flex: 1 1 100%;
+    }
+
+    .play-panel > .switch-row {
+        flex: 1 1 0;
+        gap: 4px;
+    }
+
+    .play-panel > #playForfeit {
+        margin-left: auto;
+    }
+
+    .play-prompt {
+        padding: 2px 8px;
+        font-size: 1.2rem;
+    }
+
+    .move-grid {
+        gap: 6px;
+    }
+
+    .move-btn {
+        padding: 4px 6px;
+    }
+
+    .move-btn .type-badge,
+    .switch-row > span,
+    .switch-btn span {
+        display: none;
+    }
+
+    .switch-btn {
+        padding: 2px;
+    }
+
+    .switch-btn img {
+        width: 28px;
+        height: 28px;
+    }
+
+    .play-panel > #playForfeit {
+        padding-inline: 6px;
+    }
+
+    .battle-screen.playing .capture-panel {
+        display: none;
+    }
 }

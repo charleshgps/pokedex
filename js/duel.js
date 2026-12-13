@@ -125,8 +125,6 @@ const startDuel = async () => {
     play = { kind: 'duel', you: sideA, foe: sideB, busy: true, typesReady: false, phase: 'choose', chooser: 0, choices: [] };
     battleScreenEl.classList.add('playing');
     renderPlayPanel();
-    battleArena.scrollIntoView({ block: 'start' });
-
     play.typesReady = await loadBattleTypes();
     if (!play.typesReady) logMessage(t('battle.log.typeError'));
     play.busy = false;

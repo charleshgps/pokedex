@@ -148,7 +148,7 @@ const benchHtml = (side) => {
             <span>${t('play.switch')}</span>
             ${bench.map(({ fighter, index }) => `
                 <button type="button" class="key key-plain key-small switch-btn" data-index="${index}" aria-label="${t('play.switchTo', { name: capitalize(fighter.name) })}">
-                    <img src="${fighter.sprite || ''}" alt=""> ${capitalize(fighter.name)}
+                    <img src="${fighter.sprite || ''}" alt=""> <span>${capitalize(fighter.name)}</span>
                 </button>`).join('')}
         </div>`;
 };
@@ -271,8 +271,6 @@ const startPlayBattle = async () => {
     }
     battleScreenEl.classList.add('playing');
     renderPlayPanel();
-    battleArena.scrollIntoView({ block: 'start' });
-
     play.typesReady = await loadBattleTypes();
     if (!play.typesReady) logMessage(t('battle.log.typeError'));
     play.busy = false;

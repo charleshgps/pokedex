@@ -310,4 +310,76 @@ describe('Sem rolagem', { concurrency: 4 }, () => {
         await page.waitForFunction(() => wild && team2.roster.length === 1);
         await check(page, 'captura sem time');
     });
+
+    // os dois lutadores à vista e o registro aberto no último lance
+    const checkFight = async (page, label) => {
+        await check(page, label);
+        assert.strictEqual(await page.isVisible('#fighter1Card'), true, `${label}: seu lutador`);
+        assert.strictEqual(await page.isVisible('#fighter2Card'), true, `${label}: adversário`);
+        for (const id of ['#fighter1Random', '#filtersToggle1', '#fighter1Input']) {
+            assert.strictEqual(await page.isVisible(id), false, `${label}: ${id} é da preparação`);
+        }
+        const lines = page.locator('#battleLog p:visible');
+        assert.ok((await lines.count()) > 0, `${label}: registro`);
+        const last = await page.evaluate(() => document.getElementById('battleLog').lastElementChild.textContent);
+        assert.strictEqual(await lines.last().textContent(), last, `${label}: último lance`);
+    };
+    const idle = (page) => page.waitForFunction(() => document.getElementById('playPanel').hidden
+        || !document.getElementById('playPanel').classList.contains('play-busy'));
+
+    scenario('luta: eu jogo', async ({ page, url }) => {
+        await page.goto(`${url}#batalha`);
+        await setRosters(page, SIX, SIX);
+        await page.click('#battleStylePlay');
+        await page.click('#level-easy');
+        await page.click('#fightButton');
+        await page.waitForSelector('#playPanel .move-btn:not([disabled])');
+        await checkFight(page, 'golpes');
+        for (let turn = 0; turn < 2; turn += 1) {
+            await page.locator('#playPanel .move-btn').first().click();
+            await idle(page);
+        }
+        await checkFight(page, 'depois de dois turnos');
+        await page.evaluate(() => { play.mustChoose = true; renderPlayPanel(); });
+        await checkFight(page, 'troca obrigatória');
+    });
+
+    scenario('luta: duelo', async ({ page, url }) => {
+        await page.goto(`${url}#batalha`);
+        await setRosters(page, SIX, SIX);
+        await page.click('#battleStyleDuel');
+        await page.click('#fightButton');
+        await page.waitForSelector('#playPanel .move-btn:not([disabled])');
+        await checkFight(page, 'jogador 1');
+        await page.locator('#playPanel .move-btn').first().click();
+        await checkFight(page, 'passe o aparelho');
+        await page.click('#duelReady');
+        await checkFight(page, 'jogador 2');
+    });
+
+    scenario('luta: captura', async ({ page, url }) => {
+        await page.goto(`${url}#batalha`);
+        await setRosters(page, SIX, SIX);
+        await page.click('#battleModeCapture');
+        await page.waitForFunction(() => wild && team2.roster.length === 1);
+        await page.click('#fightButton');
+        await page.waitForSelector('#playPanel .move-btn:not([disabled])');
+        await checkFight(page, 'captura');
+    });
+
+    scenario('luta: com filtros e análise abertos', async ({ page, url }) => {
+        await page.goto(`${url}#batalha`);
+        await setRosters(page, SIX, SIX);
+        await tap(page, '#teamTab1');
+        await page.click('#filtersToggle1');
+        await page.click('#analyze1');
+        await page.waitForSelector('#teamAnalysis .threat-row');
+        await page.click('#fightButton');
+        await page.waitForTimeout(2000);
+        await check(page, 'luta automática');
+        assert.strictEqual(await page.isVisible('#fighter1Card'), true);
+        assert.strictEqual(await page.isVisible('#fighter2Card'), true);
+        // no celular a luta automática mostra o último lance; na tela larga, o registro
+        assert.strictEqual(await page.locator('#battleLastLine, #battleLog p').filter({ visible: true }).count() > 0, true);
+    });
 });

@@ -92,11 +92,13 @@ analyzeButtons.forEach((button, index) => button.addEventListener('click', () =>
     renderAnalysis();
 }));
 
+const closeAnalysis = () => {
+    analyzedSide = null;
+    renderAnalysis();
+};
+
 teamAnalysis.addEventListener('click', (event) => {
-    if (event.target.closest('#analysisClose')) {
-        analyzedSide = null;
-        renderAnalysis();
-    }
+    if (event.target.closest('#analysisClose')) closeAnalysis();
     if (event.target.closest('#analysisRetry')) renderAnalysis();
 });
 

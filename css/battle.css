@@ -464,6 +464,11 @@
         grid-column: 1 / -1;
     }
 
+    /* na luta as abas somem: as colunas continuam na última linha */
+    .battle-screen .device > :is(.battle-main, .battle-side) {
+        grid-row: 3;
+    }
+
     .battle-screen .battle-views,
     .battle-screen .battle-last {
         display: none;
@@ -473,5 +478,121 @@
         display: block;
         flex: 1;
         min-height: 0;
+    }
+}
+
+/* Luta: os dois lutadores, os golpes e os últimos lances */
+.battle-screen.playing .battle-main {
+    flex: none;
+}
+
+.battle-screen.playing .battle-side {
+    flex: 1;
+}
+
+.battle-screen.playing .battle-last {
+    display: none;
+}
+
+.battle-screen.playing .battle-log:not(:empty) {
+    display: block;
+    flex: 1;
+    min-height: 40px;
+}
+
+@media (min-width: 900px) {
+    .battle-screen.playing .battle-main {
+        display: flex;
+        min-height: 0;
+    }
+}
+
+@media (max-width: 899px), (max-height: 760px) {
+    .battle-screen.playing .fighter-card {
+        flex: none;
+        gap: 2px;
+        padding: 4px;
+    }
+
+    .battle-screen.playing .fighter-sprite {
+        height: clamp(48px, 8vh, 96px);
+    }
+
+    .battle-screen.playing :is(.side-name, .fighter-types) {
+        display: none;
+    }
+
+    .battle-screen.playing .battle-arena.bezel {
+        padding: 6px;
+    }
+
+    .battle-screen.playing .battle-arena.bezel::before {
+        display: none;
+    }
+}
+
+/* durante a luta os botões de página ficam dentro do registro, sem gastar altura */
+.battle-screen.playing .battle-side {
+    position: relative;
+}
+
+.battle-screen.playing .battle-log {
+    padding: 6px 96px 6px 10px;
+}
+
+.battle-screen.playing .battle-side > .pager:not([hidden]) {
+    position: absolute;
+    right: 6px;
+    bottom: 6px;
+    gap: 4px;
+}
+
+.battle-screen.playing .battle-side > .pager .key {
+    min-width: 40px;
+}
+
+.battle-screen.playing .battle-side > .pager .pager-status {
+    display: none;
+}
+
+@media (max-width: 559px) {
+    .battle-screen.playing .roster-strip {
+        flex-wrap: nowrap;
+        gap: 2px;
+        min-height: 0;
+    }
+
+    .battle-screen.playing .roster-icon {
+        width: 20px;
+        height: 20px;
+        border-width: 1px;
+    }
+}
+
+/* em tela larga há altura: os cartões ocupam a coluna */
+@media (min-width: 900px) {
+    .battle-screen.playing .fighter-card {
+        flex: 1;
+        gap: 6px;
+    }
+
+    .battle-screen.playing .fighter-sprite {
+        height: 96px;
+    }
+
+    .battle-screen.playing :is(.side-name, .fighter-types) {
+        display: flex;
+        justify-content: center;
+    }
+
+    .battle-screen.playing .side-name {
+        display: block;
+    }
+}
+
+@media (min-width: 900px) {
+    /* aqui sobra altura: os botões ficam embaixo e o texto usa a largura toda */
+    .battle-screen.playing .battle-log {
+        padding: 6px 10px 48px;
     }
 }

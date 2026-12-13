@@ -502,6 +502,13 @@ const prepareBattle = () => {
     battleLog.innerHTML = '';
 
     focusTeam(0); // a luta é vista com os dois lados
+    // o que estava aberto na preparação não pode encobrir a arena
+    closeAnalysis();
+    [1, 2].forEach((n) => {
+        const toggle = document.getElementById(`filtersToggle${n}`);
+        toggle.closest('.fighter-picker').classList.remove('filters-open');
+        toggle.setAttribute('aria-expanded', 'false');
+    });
     [...team1.roster, ...team2.roster].forEach((fighter) => { fighter.currentHp = fighter.maxHp; });
     team1.activeIndex = 0;
     team2.activeIndex = 0;
