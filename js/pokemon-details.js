@@ -33,20 +33,28 @@ const setFavoriteButtonState = (data) => {
     btnFavorite.disabled = !data;
 };
 
+// a mesma grade entre um desenho e outro: assim a paginação lembra a página
+let favoritesPager = null;
+
 const renderFavoritesPanel = () => {
     const panel = extraPanels.favorites;
     if (!panel) return;
     if (favorites.length === 0) {
+        favoritesPager?.destroy();
+        favoritesPager = null;
         panel.innerHTML = `<p class="empty-note">${t('pokedex.favoritesEmpty')}</p>`;
         return;
     }
-    panel.innerHTML = `<div class="favorites-grid">${favorites.map((fav) => `
+    if (!favoritesPager) {
+        panel.innerHTML = '<div class="favorites-grid"></div>';
+        favoritesPager = createPager(panel.firstElementChild);
+    }
+    panel.querySelector('.favorites-grid').innerHTML = favorites.map((fav) => `
         <button type="button" class="favorite-item" data-id="${fav.id}" title="${capitalize(fav.name)}">
             <img src="${fav.sprite || ''}" alt="${fav.name}">
             <span>#${fav.id} ${capitalize(fav.name)}</span>
         </button>
-    `).join('')}</div>`;
-    createPager(panel.querySelector('.favorites-grid'));
+    `).join('');
     panel.querySelectorAll('.favorite-item').forEach((btn) => {
         btn.addEventListener('click', () => renderPokemon(Number(btn.dataset.id)));
     });

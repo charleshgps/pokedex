@@ -20,6 +20,9 @@
 .menu-sprite {
     max-width: 60%;
     height: clamp(56px, 14vh, 112px);
+    /* visor apertado: o desenho encolhe em vez de ser cortado */
+    flex: 0 1 auto;
+    min-height: 0;
     object-fit: contain;
     object-position: bottom;
     image-rendering: pixelated;

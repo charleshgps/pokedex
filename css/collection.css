@@ -105,3 +105,23 @@
     gap: 8px;
     text-align: center;
 }
+
+/* mais números por página: ao menos três colunas e linhas mais baixas */
+@media (max-width: 899px), (max-height: 930px) {
+    .collection-grid {
+        grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+        gap: 6px;
+        padding: 6px;
+    }
+
+    .dex-cell {
+        padding: 3px 2px;
+        font-size: 0.75rem;
+        line-height: 1.15;
+    }
+
+    .dex-cell img {
+        width: 48px;
+        height: 48px;
+    }
+}

@@ -39,8 +39,12 @@ const createPager = (list, { startAtEnd = false } = {}) => {
         page = Math.min(Math.max(page, 0), pages - 1);
         items.forEach((item, i) => { item.hidden = Math.floor((i + shift) / perPage) !== page; });
         status.textContent = `${page + 1} / ${pages}`;
+        const focused = document.activeElement;
         prev.disabled = page === 0;
         next.disabled = page === pages - 1;
+        // botão desligado perde o foco: quem usa o teclado segue no outro
+        if (focused === prev && prev.disabled) next.focus();
+        if (focused === next && next.disabled) prev.focus();
     };
 
     const refresh = () => {
@@ -65,8 +69,7 @@ const createPager = (list, { startAtEnd = false } = {}) => {
             perPage = measure();
         }
         shift = startAtEnd ? (perPage - (items.length % perPage)) % perPage : 0;
-        let index = anchor;
-        if (anchor >= items.length) index = startAtEnd ? items.length - 1 : 0;
+        const index = Math.min(anchor, items.length - 1); // a lista encolheu: fica no fim
         page = Math.floor((index + shift) / perPage);
         show();
     };
@@ -82,13 +85,19 @@ const createPager = (list, { startAtEnd = false } = {}) => {
     // a lista muda de tamanho com a janela; os itens, quando a fonte ou a imagem chega
     const sizes = new ResizeObserver(refresh);
     sizes.observe(list);
-    new MutationObserver(() => {
+    const changes = new MutationObserver(() => {
         if (startAtEnd) anchor = Infinity; // chegou lance novo
         refresh();
-    }).observe(list, { childList: true });
+    });
+    changes.observe(list, { childList: true });
 
     return {
         refresh,
+        // para listas que são trocadas: solta os observadores da antiga
+        destroy: () => {
+            sizes.disconnect();
+            changes.disconnect();
+        },
         first: () => {
             anchor = 0;
             refresh();

@@ -2,6 +2,7 @@
 // resistentes, e que tipos ajudariam a cobrir isso. Considera só os tipos.
 
 const teamAnalysis = document.getElementById('teamAnalysis');
+let analysisPager = null;
 const analyzeButtons = [document.getElementById('analyze1'), document.getElementById('analyze2')];
 let analyzedSide = null; // 0, 1 ou nenhum
 let analysisRequest = 0;
@@ -58,7 +59,8 @@ const renderAnalysis = async () => {
     const show = (body) => {
         teamAnalysis.innerHTML = close + title + body;
         const list = teamAnalysis.querySelector('.threat-list');
-        if (list) createPager(list);
+        analysisPager?.destroy();
+        analysisPager = list ? createPager(list) : null;
     };
 
     if (team.roster.length === 0) {

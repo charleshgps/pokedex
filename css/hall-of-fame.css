@@ -59,3 +59,38 @@
     font-size: 0.85rem;
     line-height: 1.25;
 }
+
+/* plaqueta deitada, desenho ao lado do texto: cabem mais vitórias por página */
+@media (max-width: 899px), (max-height: 930px) {
+    .hall-of-fame-grid {
+        grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+        gap: 6px;
+        padding: 6px;
+    }
+
+    .hof-card {
+        display: grid;
+        grid-template-columns: 44px minmax(0, 1fr);
+        align-content: center;
+        align-items: center;
+        gap: 0 8px;
+        padding: 4px 8px;
+        text-align: left;
+    }
+
+    .hof-card img {
+        grid-row: 1 / span 2;
+        width: 44px;
+        height: 44px;
+    }
+
+    .hof-card strong {
+        font-size: 1.15rem;
+        line-height: 1.05;
+    }
+
+    .hof-card p {
+        font-size: 0.8rem;
+        line-height: 1.15;
+    }
+}

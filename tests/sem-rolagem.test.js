@@ -484,4 +484,95 @@ describe('Sem rolagem', { concurrency: 4 }, () => {
         await setRosters(page, SIX, SIX);
         await check(page, 'preparação');
     }, { sizes: [[600, 700], [900, 600]] });
+
+    const status = (page, screen) => page.textContent(`${screen} .pager-status`);
+
+    scenario('favoritar não volta os favoritos para a página 1', async ({ page, url }) => {
+        await page.goto(`${url}#pokedex/1`);
+        await page.waitForSelector('.evolution-node', { state: 'attached' });
+        await page.click('[data-tab=favorites]');
+        const next = '#extraPanelFavorites .pager-next';
+        await page.click(next);
+        await page.click(next);
+        const [before] = (await status(page, '#extraPanelFavorites')).split(' / ');
+        assert.strictEqual(before, '3');
+        await page.locator('#extraPanelFavorites .favorite-item:visible').first().click();
+        await page.waitForTimeout(1500);
+        assert.strictEqual((await status(page, '#extraPanelFavorites')).split(' / ')[0], '3', 'abrir um favorito');
+        await page.click('#btnFavorite'); // tira o que acabou de abrir
+        await page.waitForTimeout(500);
+        assert.strictEqual((await status(page, '#extraPanelFavorites')).split(' / ')[0], '3', 'desfavoritar');
+    }, { sizes: [[360, 640], [390, 844]], storage: { pokedexFavorites: FAVORITES } });
+
+    scenario('teclado: o foco fica nos botões de página até a última', async ({ page, url }) => {
+        await page.goto(`${url}#hall`);
+        await page.waitForSelector('#hallOfFameScreen .pager-status');
+        await page.waitForTimeout(800);
+        const focused = () => page.evaluate(() => document.activeElement.className);
+        const pages = Number((await status(page, '#hallOfFameScreen')).split(' / ')[1]);
+        await page.focus('#hallOfFameScreen .pager-next');
+        for (let i = 1; i < pages; i += 1) await page.keyboard.press('Enter');
+        await page.waitForTimeout(300);
+        assert.match(await focused(), /pager-prev/);
+        for (let i = 1; i < pages; i += 1) await page.keyboard.press('Enter');
+        await page.waitForTimeout(300);
+        assert.match(await focused(), /pager-next/);
+    }, { sizes: [[390, 844], [1280, 780]], storage: { pokedexHallOfFame: HALL } });
+
+    scenario('páginas com bastante item', async ({ page, url, width, height }) => {
+        const count = async (hash, list) => {
+            await page.goto(`${url}#${hash}`);
+            await page.waitForSelector(`${list} + .pager:not([hidden])`);
+            await page.waitForTimeout(800);
+            return page.locator(`${list} > :visible`).count();
+        };
+        const cells = await count('colecao', '#collectionGrid');
+        assert.ok(cells >= (height >= 800 ? 12 : 9), `coleção com ${cells} por página`);
+        await check(page, 'coleção');
+        const wins = await count('hall', '#hallOfFameGrid');
+        assert.ok(wins >= 4, `hall com ${wins} por página (${width}x${height})`);
+        await check(page, 'hall');
+    }, { sizes: [[360, 640], [390, 640], [390, 844], [1280, 600]], storage: { pokedexHallOfFame: HALL } });
+
+    scenario('menu: o desenho aparece inteiro', async ({ page, url }) => {
+        await page.goto(url);
+        await page.waitForFunction(() => document.getElementById('menuSprite').complete && document.getElementById('menuSprite').naturalWidth > 0);
+        const spill = await page.evaluate(() => {
+            const lcd = document.querySelector('.menu-lcd').getBoundingClientRect();
+            const sprite = document.getElementById('menuSprite').getBoundingClientRect();
+            return Math.round(sprite.bottom - (lcd.bottom - 3));
+        });
+        assert.ok(spill <= 0, `desenho cortado em ${spill}px`);
+    }, { sizes: [[320, 568], [360, 640], [1280, 600], [1280, 931]] });
+
+    // cada paginador vigia a própria lista: os trocados têm de parar
+    scenario('paginadores antigos são desligados', async ({ page, url }) => {
+        await page.addInitScript(() => {
+            const live = new Set();
+            const Native = ResizeObserver;
+            window.liveObservers = () => live.size;
+            window.ResizeObserver = class extends Native {
+                observe(...args) { live.add(this); super.observe(...args); }
+                disconnect() { live.delete(this); super.disconnect(); }
+            };
+        });
+        await page.goto(`${url}#pokedex/1`);
+        await page.waitForSelector('.evolution-node', { state: 'attached' });
+        await page.click('#btnFavorite');
+        await page.click('#btnFavorite');
+        const before = await page.evaluate(() => liveObservers());
+        for (let i = 0; i < 6; i += 1) await page.click('#btnFavorite');
+        assert.strictEqual(await page.evaluate(() => liveObservers()), before, 'favoritos');
+        await page.goto(`${url}#batalha`);
+        await setRosters(page, SIX, SIX);
+        const analyze = async () => {
+            await page.click('#analyze1');
+            await page.waitForSelector('#teamAnalysis .threat-row');
+            await page.click('#analysisClose');
+        };
+        await analyze();
+        const open = await page.evaluate(() => liveObservers());
+        for (let i = 0; i < 3; i += 1) await analyze();
+        assert.strictEqual(await page.evaluate(() => liveObservers()), open, 'análise');
+    }, { sizes: [[390, 844]], storage: { pokedexFavorites: FAVORITES } });
 });
