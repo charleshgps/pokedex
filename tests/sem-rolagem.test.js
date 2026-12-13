@@ -186,4 +186,40 @@ describe('Sem rolagem', { concurrency: 4 }, () => {
         await check(page, 'vantagem');
         assert.strictEqual(await page.isVisible('#compareAdvantage'), true);
     });
+
+    const FAVORITES = range(30).map((i) => ({
+        id: i + 1,
+        name: 'crabominable',
+        sprite: `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${i + 1}.png`,
+    }));
+
+    // 133 tem a maior evolução; 376 (aço e psíquico) a maior lista de fraquezas
+    for (const id of [133, 376]) {
+        scenario(`pokédex ${id}`, async ({ page, url, width }) => {
+            await page.goto(`${url}#pokedex/${id}`);
+            await page.waitForSelector('.evolution-node', { state: 'attached' });
+            await page.waitForSelector('.weakness-item', { state: 'attached' });
+            await page.waitForFunction(() => document.querySelector('#pokemonDescription strong'));
+            const wide = width >= 900;
+            assert.strictEqual(await page.isVisible('[data-tab=status]'), !wide, 'aba Status só em tela estreita');
+            assert.strictEqual(await page.isVisible('.stats'), wide, 'atributos sempre à vista em tela larga');
+            for (const tab of ['about', 'weaknesses', 'evolution', 'favorites', ...(wide ? [] : ['status'])]) {
+                await page.click(`[data-tab=${tab}]`);
+                await check(page, tab);
+                const stage = await page.locator('.pokemon-stage').boundingBox();
+                assert.ok(stage.height >= 56, `${tab}: visor com ${stage.height}px`);
+                if (tab === 'evolution' && id === 133) {
+                    assert.strictEqual(await page.locator('.evolution-node:visible').count(), 9);
+                }
+                if (tab === 'favorites') {
+                    assert.deepStrictEqual(await walk(page, '#pokedexScreen', '.favorite-item'), range(30), 'todos os favoritos');
+                    await check(page, 'última página de favoritos');
+                }
+            }
+            await page.fill('.input_search', 'zzzz');
+            await page.press('.input_search', 'Enter');
+            await page.waitForSelector('.pokemon-stage.not-found');
+            await check(page, 'não encontrado');
+        }, { storage: { pokedexFavorites: FAVORITES } });
+    }
 });

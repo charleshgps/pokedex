@@ -86,8 +86,41 @@
 
 /* Tela da Pokédex */
 
+.stage-wrap {
+    position: relative;
+    min-height: 60px;
+}
+
 .pokemon-stage {
-    height: 210px;
+    height: 100%;
+}
+
+/* anterior e próximo ficam nas laterais do visor */
+.btn-prev,
+.btn-next {
+    position: absolute;
+    top: 50%;
+    z-index: 2;
+    width: 44px;
+    margin-top: -22px;
+    padding: 0;
+}
+
+.btn-prev {
+    left: 6px;
+}
+
+.btn-next {
+    right: 6px;
+}
+
+.btn-prev span,
+.btn-next span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
 }
 
 .pokemon-stage.not-found::after {
@@ -104,8 +137,9 @@
 
 .pokemon_types {
     position: absolute;
-    top: 12px;
-    right: 12px;
+    top: 8px;
+    /* à esquerda da seta de próximo */
+    right: 58px;
     z-index: 1;
     display: flex;
     gap: 10px;
@@ -118,9 +152,10 @@
 .pokemon_image {
     position: absolute;
     left: 50%;
-    bottom: 30px;
-    max-width: 70%;
-    height: 130px;
+    bottom: 10%;
+    max-width: 60%;
+    height: 80%;
+    max-height: 190px;
     object-fit: contain;
     object-position: bottom;
     transform: translateX(-50%);
@@ -237,22 +272,17 @@
     cursor: not-allowed;
 }
 
-.pad {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-}
-
-.btn-next {
-    flex-direction: row-reverse;
-}
-
 /* Em telas largas o aparelho abre em duas metades, como um livro */
 .book-page {
     display: flex;
     flex-direction: column;
     gap: 16px;
     min-width: 0;
+    min-height: 0;
+}
+
+.book-main {
+    flex: 1;
 }
 
 @media (min-width: 900px) {
@@ -260,11 +290,31 @@
         max-width: 880px;
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        align-items: start;
+        grid-template-rows: auto minmax(0, 1fr);
         column-gap: 24px;
     }
 
     .device-book .device-top {
         grid-column: 1 / -1;
+    }
+}
+
+@media (max-height: 760px) {
+    .book-page {
+        gap: 8px;
+    }
+
+    .book-main .bezel {
+        padding: 8px;
+    }
+
+    .book-main .bezel::before {
+        display: none;
+    }
+
+    .stats {
+        gap: 2px;
+        padding-block: 8px;
+        line-height: 1.15;
     }
 }

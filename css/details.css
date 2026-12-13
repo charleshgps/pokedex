@@ -118,9 +118,132 @@
     grid-template-columns: repeat(2, auto);
 }
 
-@media (max-width: 420px) {
+
+.bezel-plain .stats {
+    border: 0;
+}
+
+#extraPanelStatus .stats {
+    margin: -4px;
+}
+
+/* a lista de favoritos ocupa o painel, em páginas */
+#extraPanelFavorites.active {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    height: 170px;
+}
+
+#extraPanelFavorites .favorites-grid {
+    flex: 1;
+    min-height: 0;
+    align-content: start;
+}
+
+@media (min-width: 900px) {
+    .book-side .pokedex-extra,
+    .book-side .bezel-plain {
+        flex: 1;
+        min-height: 0;
+    }
+
+    .book-side #extraPanelFavorites.active {
+        height: 100%;
+    }
+}
+
+@media (max-width: 899px), (max-height: 760px) {
+    .pokedex-extra {
+        gap: 8px;
+    }
+
+    .bezel-plain {
+        padding: 10px;
+    }
+
+    .extra-panel {
+        min-height: 0;
+    }
+
+    .pokemon-description {
+        line-height: 1.3;
+    }
+
+    /* o nome do grupo na mesma linha, com os tipos correndo depois dele */
+    .weakness-group {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px 10px;
+        padding: 2px;
+    }
+
+    .weakness-group + .weakness-group {
+        margin-top: 4px;
+    }
+
+    .weakness-label {
+        margin: 0;
+    }
+
+    .weakness-row {
+        display: contents;
+    }
+
+    .weakness-item {
+        gap: 4px;
+    }
+
+    .weakness-chip {
+        width: 22px;
+        height: 22px;
+    }
+
+    /* Eevee: oito evoluções em quatro colunas */
+    #extraPanelEvolution.active,
+    .evolution-stage {
+        gap: 2px;
+    }
+
+    .evolution-node {
+        width: 66px;
+        padding: 2px;
+    }
+
+    .evolution-node img {
+        width: 40px;
+        height: 40px;
+    }
+
+    .evolution-stage:has(> :nth-child(4)) {
+        grid-template-columns: repeat(4, auto);
+        gap: 4px;
+    }
+}
+
+/* as cinco abas numa linha só, com a letra do tamanho de sempre */
+@media (max-width: 899px) {
     .extra-tabs {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
+        display: flex;
+        flex-wrap: nowrap;
+        gap: 3px;
+    }
+
+    .extra-tabs .tab {
+        min-width: 0;
+        padding-inline: 0;
+    }
+}
+
+@media (max-width: 420px) {
+    .pokedex-screen .device {
+        padding-inline: 8px;
+    }
+}
+
+@media (min-width: 900px) {
+    .extra-tabs [data-tab="status"] {
+        display: none;
     }
 }

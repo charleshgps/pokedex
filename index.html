@@ -90,14 +90,18 @@
                 <button type="button" class="key key-small device-top-end" data-back data-icon="back"><span data-i18n="common.backMenu">Menu</span></button>
             </header>
 
-            <div class="book-page">
-                <div class="bezel">
-                    <div class="lcd habitat pokemon-stage">
-                        <div class="pokemon_types">
-                            <span class="pokemon_type0"></span>
-                            <span class="pokemon_type1"></span>
+            <div class="book-page book-main">
+                <div class="bezel fill">
+                    <div class="stage-wrap fill">
+                        <div class="lcd habitat pokemon-stage">
+                            <div class="pokemon_types">
+                                <span class="pokemon_type0"></span>
+                                <span class="pokemon_type1"></span>
+                            </div>
+                            <img src="" alt="" class="pokemon_image">
                         </div>
-                        <img src="" alt="" class="pokemon_image">
+                        <button type="button" class="key btn-prev" data-icon="left"><span data-i18n="pokedex.prev">Anterior</span></button>
+                        <button type="button" class="key btn-next" data-icon="right"><span data-i18n="pokedex.next">Próximo</span></button>
                     </div>
                     <h1 class="pokemon_data" aria-live="polite">
                         <span class="pokemon_number"></span>
@@ -115,17 +119,11 @@
                     <button type="button" class="round-btn btn-shiny" aria-pressed="false" data-i18n-title="pokedex.shinyTitle" data-i18n-label="pokedex.shinyTitle" title="Alternar sprite shiny" aria-label="Alternar sprite shiny" data-icon="sparkle"></button>
                     <button type="button" class="round-btn btn-sound" data-i18n-title="pokedex.soundTitle" data-i18n-label="pokedex.soundTitle" title="Ativar/desativar som" aria-label="Ativar/desativar som"></button>
                     <input type="range" class="sound-volume" id="soundVolume" min="0" max="100" value="50" data-i18n-title="pokedex.volumeTitle" data-i18n-label="pokedex.volumeTitle" title="Volume do som" aria-label="Volume do som">
+                    <button type="button" class="round-btn" id="btnCompare" data-i18n-title="pokedex.compare" data-i18n-label="pokedex.compare" title="Comparar" aria-label="Comparar" data-icon="swap" disabled></button>
                 </div>
-
-                <div class="pad">
-                    <button type="button" class="key btn-prev" data-icon="left"><span data-i18n="pokedex.prev">Anterior</span></button>
-                    <button type="button" class="key btn-next" data-icon="right"><span data-i18n="pokedex.next">Próximo</span></button>
-                </div>
-
-                <button type="button" class="key key-plain" id="btnCompare" data-icon="swap" disabled><span data-i18n="pokedex.compare">Comparar</span></button>
             </div>
 
-            <div class="book-page">
+            <div class="book-page book-side">
                 <dl class="readout stats">
                         <div class="stat"><dt data-i18n="stat.hp">HP</dt><dd><span class="hp"></span></dd></div>
                         <div class="stat"><dt data-i18n="stat.atk">Ataque</dt><dd><span class="atk"></span></dd></div>
@@ -137,12 +135,14 @@
 
                 <div class="pokedex-extra" id="pokedexExtra">
                     <div class="tabs extra-tabs">
+                        <button type="button" class="tab extra-tab" data-tab="status" data-i18n="pokedex.tabStatus">Status</button>
                         <button type="button" class="tab extra-tab active" data-tab="about" data-i18n="pokedex.tabAbout">Sobre</button>
                         <button type="button" class="tab extra-tab" data-tab="weaknesses" data-i18n="pokedex.tabWeaknesses">Fraquezas</button>
                         <button type="button" class="tab extra-tab" data-tab="evolution" data-i18n="pokedex.tabEvolution">Evolução</button>
                         <button type="button" class="tab extra-tab" data-tab="favorites" data-i18n="pokedex.tabFavorites">Favoritos</button>
                     </div>
                     <div class="bezel-plain">
+                        <div class="extra-panel" id="extraPanelStatus"></div>
                         <div class="extra-panel active" id="extraPanelAbout">
                             <p class="pokemon-description" id="pokemonDescription"></p>
                         </div>
