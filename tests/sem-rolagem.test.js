@@ -220,6 +220,9 @@ describe('Sem rolagem', { concurrency: 4 }, () => {
             await page.press('.input_search', 'Enter');
             await page.waitForSelector('.pokemon-stage.not-found');
             await check(page, 'não encontrado');
+            const message = await page.locator('.pokemon_data').boundingBox();
+            const bezel = await page.locator('#pokedexScreen .bezel').boundingBox();
+            assert.ok(message.y + message.height <= bezel.y + bezel.height, 'mensagem dentro da moldura');
         }, { storage: { pokedexFavorites: FAVORITES } });
     }
 

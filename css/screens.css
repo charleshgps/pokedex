@@ -312,6 +312,12 @@
         display: none;
     }
 
+    /* a mensagem de erro é uma frase: menor que o nome, para caber em duas linhas */
+    .pokemon_name.is-message {
+        font-size: 1.5rem;
+        line-height: 1.1;
+    }
+
     .stats {
         gap: 2px;
         padding-block: 8px;

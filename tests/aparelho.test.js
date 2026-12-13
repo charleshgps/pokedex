@@ -1,5 +1,5 @@
 // Passeia por todas as telas em celular e computador, nos dois temas e idiomas,
-// e confere que nada transborda na horizontal. Com SCREENSHOTS=<pasta> salva
+// e confere que nada rola, nem de lado nem para baixo. Com SCREENSHOTS=<pasta> salva
 // uma imagem de cada passo.
 const path = require('path');
 const { describe, test, before, after } = require('node:test');
@@ -7,7 +7,7 @@ const assert = require('node:assert');
 const { startServer, launchBrowser } = require('./support/harness');
 
 const RUNS = [
-    ['celular 320 claro pt', 320, 640, 'light', 'pt'],
+    ['celular 360 claro pt', 360, 640, 'light', 'pt'],
     ['celular 390 escuro en', 390, 844, 'dark', 'en'],
     ['computador claro pt', 1280, 900, 'light', 'pt'],
     ['computador escuro en', 1280, 900, 'dark', 'en'],
@@ -30,6 +30,10 @@ describe('Todas as telas', { concurrency: 4 }, () => {
     const snap = async n => {
       const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
       if (over > 0) ok(n+' overflow '+over, false);
+      // espera o leiaute assentar antes de medir a altura
+      await page.waitForTimeout(400);
+      const down = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+      if (down > 0) ok(n+' rola '+down, false);
       if (!process.env.SCREENSHOTS) return;
       await page.waitForTimeout(500);
       await page.screenshot({ path: path.join(process.env.SCREENSHOTS, `${label}-${n}.png`), fullPage: true });

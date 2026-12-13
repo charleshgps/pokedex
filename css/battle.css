@@ -596,3 +596,7 @@
         padding: 6px 10px 48px;
     }
 }
+
+.fighter-form .field {
+    padding-inline: 6px;
+}
