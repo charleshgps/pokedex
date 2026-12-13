@@ -152,4 +152,38 @@ describe('Sem rolagem', { concurrency: 4 }, () => {
         await page.click('#dailyTabResult');
         assert.strictEqual(await page.isVisible('#dailyScreen .pager'), false, 'sem botões de página no resultado');
     });
+
+    const SCORES = range(5).map((i) => ({ score: 20 - i, date: '2026-12-13T12:00:00.000Z' }));
+
+    scenario('quiz', async ({ page, url }) => {
+        await page.goto(`${url}#quiz`);
+        const ready = () => page.waitForFunction(() => currentAnswer && quizImage.complete);
+        await ready();
+        await check(page, 'visual');
+        await page.fill('#quizInput', 'errado');
+        await page.press('#quizInput', 'Enter');
+        await check(page, 'respondido');
+        await page.click('#quizModeSound');
+        await ready();
+        await check(page, 'som');
+        await page.click('#quizModeTimed');
+        await check(page, 'contrarrelógio: começo');
+        await page.click('#quizStartTimed');
+        await ready();
+        await check(page, 'contrarrelógio: jogando');
+        await page.evaluate(() => { timedTimeLeft = 1; });
+        await page.waitForFunction(() => !quizTimedSummary.hidden);
+        await check(page, 'contrarrelógio: fim');
+    }, { storage: { pokedexQuizTimedLeaderboard: SCORES } });
+
+    scenario('comparar', async ({ page, url }) => {
+        await page.goto(`${url}#comparar/1006/1025`);
+        await page.waitForSelector('#compareAdvantage p', { state: 'attached' });
+        await check(page, 'atributos');
+        assert.strictEqual(await page.isVisible('#compareStats'), true);
+        assert.strictEqual(await page.isVisible('#compareAdvantage'), false);
+        await page.click('#compareTabAdvantage');
+        await check(page, 'vantagem');
+        assert.strictEqual(await page.isVisible('#compareAdvantage'), true);
+    });
 });

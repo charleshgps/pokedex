@@ -105,3 +105,77 @@
         grid-row: 1;
     }
 }
+
+.compare-results {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.compare-results[data-view="stats"] #compareAdvantage,
+.compare-results[data-view="advantage"] #compareStats {
+    display: none;
+}
+
+.compare-side .fighter-card {
+    min-height: 0;
+}
+
+.compare-side .fighter-sprite {
+    width: clamp(56px, 11vh, 96px);
+    height: clamp(56px, 11vh, 96px);
+}
+
+.compare-side form {
+    flex-direction: row;
+    gap: 6px;
+}
+
+.compare-side .field {
+    flex: 1;
+    padding-inline: 4px;
+}
+
+.compare-side .key {
+    padding-inline: 8px;
+}
+
+@media (max-height: 760px) {
+    .compare-screen .shell-title {
+        display: none;
+    }
+
+    .compare-results,
+    .compare-stats {
+        gap: 4px;
+    }
+
+    .compare-stats {
+        padding-block: 6px;
+        line-height: 1.1;
+    }
+
+    .compare-row {
+        row-gap: 0;
+    }
+
+    .compare-total {
+        padding-top: 4px;
+    }
+
+    .compare-side {
+        gap: 8px;
+    }
+
+    .compare-side .fighter-card {
+        gap: 4px;
+        padding: 6px;
+    }
+
+    /* só os símbolos: o nome do tipo vai para o leitor de tela */
+    .compare-type {
+        gap: 0;
+        padding: 2px;
+        font-size: 0;
+    }
+}

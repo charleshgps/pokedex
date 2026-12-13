@@ -399,9 +399,16 @@
                 </div>
             </div>
 
-            <div class="readout compare-stats" id="compareStats" hidden></div>
+            <div class="compare-results" id="compareResults" data-view="stats">
+                <div class="tabs" id="compareTabs" hidden>
+                    <button type="button" class="tab active" id="compareTabStats" data-i18n="compare.tabStats">Atributos</button>
+                    <button type="button" class="tab" id="compareTabAdvantage" data-i18n="compare.tabAdvantage">Vantagem</button>
+                </div>
 
-            <div class="bezel compare-advantage" id="compareAdvantage" aria-live="polite" hidden></div>
+                <div class="readout compare-stats" id="compareStats" hidden></div>
+
+                <div class="bezel compare-advantage" id="compareAdvantage" aria-live="polite" hidden></div>
+            </div>
         </div>
     </section>
 
