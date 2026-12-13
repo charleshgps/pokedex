@@ -8,6 +8,27 @@ const NADA_SOBRA = { sobraV: 0, sobraH: 0, cobertos: [] };
 
 const check = async (page, label) => assert.deepStrictEqual(await fits(page), NADA_SOBRA, label);
 
+// 50 vitórias, o máximo que o Hall da Fama guarda
+const HALL = Array.from({ length: 50 }, (_, i) => ({
+    id: i + 1, name: 'charizard-mega-x', sprite: '', opponentName: 'crabominable', date: '2026-12-13T12:00:00.000Z',
+}));
+
+// o que está à vista numa lista, pelo índice de cada item
+const visible = (page, selector) => page.$$eval(selector, (items) => items.flatMap((el, i) => (el.checkVisibility() ? [i] : [])));
+
+// passa por todas as páginas e conta quantas vezes cada item apareceu
+const walk = async (page, screen, selector) => {
+    const seen = [];
+    for (;;) {
+        seen.push(...await visible(page, selector));
+        const next = page.locator(`${screen} .pager-next`);
+        if (!(await next.isVisible()) || await next.isDisabled()) return seen.sort((a, b) => a - b);
+        await next.click();
+    }
+};
+
+const range = (n) => Array.from({ length: n }, (_, i) => i);
+
 describe('Sem rolagem', { concurrency: 4 }, () => {
     let app;
     let browser;
@@ -42,4 +63,34 @@ describe('Sem rolagem', { concurrency: 4 }, () => {
         await page.goto(url);
         await check(page, 'menu');
     });
+
+    scenario('conquistas', async ({ page, url }) => {
+        await page.goto(`${url}#conquistas`);
+        await check(page, 'conquistas');
+        assert.strictEqual(await page.locator('.achievement-card').count(), 18);
+        assert.deepStrictEqual(await walk(page, '#achievementsScreen', '.achievement-card'), range(18), 'cada uma uma vez');
+        await check(page, 'última página');
+    });
+
+    scenario('hall', async ({ page, url }) => {
+        await page.goto(`${url}#hall`);
+        await check(page, 'hall');
+        const next = page.locator('#hallOfFameScreen .pager-next');
+        await next.click();
+        await next.click();
+        await page.click('#hallOfFameClear');
+        await check(page, 'hall vazio');
+        assert.strictEqual(await page.isVisible('#hallOfFameScreen .pager'), false, 'sem botões');
+        assert.strictEqual(await page.isVisible('#hallOfFameGrid .empty-note'), true);
+    }, { storage: { pokedexHallOfFame: HALL } });
+
+    scenario('barra do navegador some', async ({ page, url }) => {
+        await page.goto(`${url}#hall`);
+        await check(page, 'antes');
+        await page.locator('#hallOfFameScreen .pager-next').click();
+        const [first] = await visible(page, '.hof-card');
+        await page.setViewportSize({ width: 390, height: 700 });
+        await check(page, 'depois');
+        assert.ok((await visible(page, '.hof-card')).includes(first), 'continua onde estava');
+    }, { sizes: [[390, 640]], storage: { pokedexHallOfFame: HALL } });
 });

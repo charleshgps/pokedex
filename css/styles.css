@@ -86,6 +86,26 @@ input:focus-visible {
     box-shadow: inset 3px 3px 0 var(--shell-light), 0 8px 0 var(--shell-deep), 0 8px 0 3px var(--ink);
 }
 
+/* Botões de página das listas */
+.pager {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+}
+
+.pager .key {
+    min-width: 56px;
+    font-size: 1.4rem;
+    line-height: 1;
+}
+
+.pager-status {
+    min-width: 4.5em;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+
 /* quem leva este nome absorve a altura que sobrar */
 .fill {
     flex: 1;

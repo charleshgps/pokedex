@@ -9,6 +9,7 @@ let hallOfFame = readJSON(HALL_OF_FAME_KEY, []);
 const hallOfFameGrid = document.getElementById('hallOfFameGrid');
 const hallOfFameCount = document.getElementById('hallOfFameCount');
 const hallOfFameClearButton = document.getElementById('hallOfFameClear');
+createPager(hallOfFameGrid);
 
 const renderHallOfFameScreen = () => {
     if (!hallOfFameGrid) return;
