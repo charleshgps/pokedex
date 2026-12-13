@@ -4,6 +4,7 @@ const { F, M, setTeams, start, turn, hp, log } = require('./support/battle');
 // o nome da espécie nem sempre é o nome do Pokémon (deoxys x deoxys-normal): o app usa o curto
 const randomPicks = async ({ p, w, roster, eq, U }, filters, species) => {
     await p.goto(U + '#batalha');
+    await p.click('#filtersToggle1');
     for (const [field, value] of Object.entries(filters)) await p.selectOption(`#fighter1${field}`, value);
     await p.evaluate(async (species) => {
         const list = await getFilteredCandidates(currentFilters(battleSides[0]));
@@ -81,7 +82,7 @@ suite('Batalha jogável e análise do time', (test) => {
     eq((await p.$$eval('#teamAnalysis .threat-row',e=>e.map(x=>x.dataset.type))).sort(),['ground','rock','water'],'ameaças'); eq((await p.textContent('#teamAnalysis .threat-row[data-type="water"]')).replace(/\s+/g,' ').includes('Fracos: 2, resistem: 0'),true,'contagem');
     const s=await p.$$eval('#teamAnalysis .suggestion',e=>e.map(x=>x.dataset.type)); eq([s[0],s.length<=3],['grass',true],'sugestões '+s);
     await p.evaluate(()=>setLang('en')); await w(()=>/Water/.test(document.getElementById('teamAnalysis').textContent));
-    await p.click('#analyze1'); eq(await p.isVisible('#teamAnalysis'),false,'fecha'); });
+    await p.click('#analysisClose'); eq(await p.isVisible('#teamAnalysis'),false,'fecha'); });
   test('análise: time vazio, atualização e sem ameaças', async ({p,w,eq,U}) => {
     await p.route('**/api/v2/type/**',r=>r.fulfill({json:{damage_relations:{double_damage_to:[],half_damage_to:[],no_damage_to:[],double_damage_from:[],half_damage_from:[],no_damage_from:[]}}}));
     await p.goto(U+'#batalha'); await p.click('#analyze1'); await w(()=>/Monte o time/.test(document.getElementById('teamAnalysis').textContent));

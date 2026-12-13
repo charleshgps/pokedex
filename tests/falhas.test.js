@@ -44,7 +44,7 @@ test('campanha não libera a luta com o time adversário incompleto', async ({ p
 for (const [field, value, pattern] of [['Type', 'fire', 'type/fire'], ['Gen', '3', 'generation/3']]) {
     test(`filtro ${field} volta a funcionar depois de uma falha de rede`, async ({ p, w, U }) => {
         await p.goto(U + '#batalha'); await p.route(api(pattern), (r) => r.abort());
-        await p.selectOption(`#fighter1${field}`, value); await p.click('#fighter1Random');
+        await p.click('#filtersToggle1'); await p.selectOption(`#fighter1${field}`, value); await p.click('#fighter1Random');
         await w(() => /Nenhum/.test(document.getElementById('battleLog').textContent));
         await p.unroute(api(pattern)); await p.click('#fighter1Random');
         await w(() => document.querySelectorAll('#roster1Strip img').length === 1); });

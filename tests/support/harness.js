@@ -70,6 +70,8 @@ const helpersFor = (p, U) => {
         screen: () => p.evaluate(() => document.querySelector('.screen.active').id),
         name_: (name) => w((n) => document.querySelector('.pokemon_name').textContent === n, name),
         add: async (team, name) => {
+            // no celular só um time fica à vista por vez
+            if (await p.isVisible(`#teamTab${team}`)) await p.click(`#teamTab${team}`);
             const count = await p.locator(`#roster${team}Strip img`).count();
             await p.fill(`#fighter${team}Input`, name);
             await p.press(`#fighter${team}Input`, 'Enter');

@@ -55,8 +55,9 @@ describe('Todas as telas', { concurrency: 4 }, () => {
     await page.click('#pokedexScreen [data-back]');
     // batalha
     await page.click('#goBattle'); await snap('battle-empty');
-    for (const [i,n] of [[1,'mewtwo'],[1,'crabominable'],[2,'magikarp'],[2,'caterpie']]) { const c = await page.locator(`#roster${i}Strip img`).count(); await page.fill(`#fighter${i}Input`,n); await page.press(`#fighter${i}Input`,'Enter'); await wait(([i,c]) => document.querySelectorAll(`#roster${i}Strip img`).length>c, [i,c]); }
-    await page.selectOption('#fighter1Type','fire'); await page.selectOption('#fighter1Gen','1'); await page.click('#fighter1Random');
+    for (const [i,n] of [[1,'mewtwo'],[1,'crabominable'],[2,'magikarp'],[2,'caterpie']]) { if (await page.isVisible(`#teamTab${i}`)) await page.click(`#teamTab${i}`); const c = await page.locator(`#roster${i}Strip img`).count(); await page.fill(`#fighter${i}Input`,n); await page.press(`#fighter${i}Input`,'Enter'); await wait(([i,c]) => document.querySelectorAll(`#roster${i}Strip img`).length>c, [i,c]); }
+    if (await page.isVisible('#teamTab1')) await page.click('#teamTab1');
+    await page.click('#filtersToggle1'); await page.selectOption('#fighter1Type','fire'); await page.selectOption('#fighter1Gen','1'); await page.click('#fighter1Random');
     await wait(() => document.querySelectorAll('#roster1Strip img').length===3); ok('aleatório com filtro', true);
     await page.click('#fightButton'); await page.waitForTimeout(2500); await quiet(); await snap('battle');
     await wait(() => !document.getElementById('fightButton').disabled && /venceu|won/.test(document.getElementById('battleLog').textContent)).catch(e=>ok('batalha terminou',false));

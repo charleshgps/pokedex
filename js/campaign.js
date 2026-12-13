@@ -86,6 +86,8 @@ const setBattleMode = (mode) => {
     if (battleInProgress) return; // trocar de adversário no meio da luta quebraria a luta
     const previous = battleMode;
     battleMode = mode;
+    // na captura, com time pronto, já mostra o selvagem ao lado dele
+    focusTeam(mode === 'capture' && team1.roster.length > 0 ? 0 : 1);
     Object.entries(battleModeButtons).forEach(([name, button]) => button.classList.toggle('active', name === mode));
     fighter2Controls.hidden = mode !== 'free';
     fighter2ControlsFilters.hidden = mode !== 'free';
@@ -95,6 +97,8 @@ const setBattleMode = (mode) => {
     const sideKey = mode === 'capture' ? 'capture.wildLabel' : 'battle.team2Label';
     sideTwoName.dataset.i18n = sideKey;
     sideTwoName.textContent = t(sideKey);
+    teamTabs[1].dataset.i18n = sideKey;
+    teamTabs[1].textContent = t(sideKey);
     updateCampaignLabel();
 
     if (mode === 'campaign' && !isCampaignComplete()) loadCampaignStage(campaignStageIndex);

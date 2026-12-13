@@ -43,7 +43,7 @@ const createPager = (list, { startAtEnd = false } = {}) => {
 
     const refresh = () => {
         if (!list.clientHeight) { // escondida: o ResizeObserver chama de novo
-            if (list.hidden) nav.hidden = true;
+            nav.hidden = true;
             return;
         }
         const items = [...list.children];

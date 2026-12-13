@@ -156,7 +156,7 @@
     </section>
 
     <section class="screen battle-screen" id="battleScreen">
-        <div class="device device-wide">
+        <div class="device device-wide device-battle">
             <header class="device-top">
                 <span class="lens" aria-hidden="true"></span>
                 <span class="leds" aria-hidden="true"><i></i><i></i><i></i></span>
@@ -169,6 +169,14 @@
                 <button type="button" class="tab mode-tab" id="battleModeCapture" data-i18n="battle.modeCapture">Captura</button>
             </div>
 
+            <div class="tabs battle-views">
+                <button type="button" class="tab" id="battleViewArena" data-i18n="battle.viewArena" hidden>Arena</button>
+                <button type="button" class="tab" id="teamTab1" data-i18n="battle.team1Label">Time 1</button>
+                <button type="button" class="tab" id="teamTab2" data-i18n="battle.team2Label">Time 2</button>
+                <button type="button" class="tab" id="battleViewLog" data-i18n="battle.viewLog" hidden>Registro</button>
+            </div>
+
+            <div class="battle-main">
             <section class="bezel battle-arena" id="battleArena">
                 <h2 class="screen-title" data-i18n="battle.title">Arena de batalha</h2>
                 <p class="screen-hint" data-i18n="battle.subtitle">Monte um time de 1 a 6 Pokémon para cada lado.</p>
@@ -185,21 +193,24 @@
                     <button type="button" class="key key-small" id="captureSearch" data-i18n="capture.search">Procurar outro</button>
                 </div>
 
-                <div class="fighters-row">
+                <div class="fighters-row" id="fightersRow" data-team="1">
                     <div class="fighter-picker side-one">
                         <h3 class="side-name" data-i18n="battle.team1Label">Time 1</h3>
                         <div class="fighter-card habitat" id="fighter1Card">
                             <p class="fighter-placeholder" data-i18n="battle.placeholder">Time vazio</p>
                         </div>
                         <div class="roster-strip" id="roster1Strip"></div>
-                        <button type="button" class="key key-plain key-small analyze-btn" id="analyze1" aria-expanded="false" aria-controls="teamAnalysis" data-i18n="team.analyze">Analisar time</button>
                         <div class="fighter-controls">
                             <form class="fighter-form" id="fighter1Form">
                                 <input type="search" class="field battle-input" id="fighter1Input" list="fighter1List" data-i18n-placeholder="battle.addPlaceholder" data-i18n-label="battle.input1Label" placeholder="Pokémon" aria-label="Pokémon para o time 1" required autocomplete="off">
                                 <datalist id="fighter1List"></datalist>
                                 <button type="submit" class="key" data-i18n="battle.addButton">Adicionar</button>
                             </form>
+                        </div>
+                        <div class="fighter-actions">
                             <button type="button" class="key key-plain" id="fighter1Random" data-icon="dice"><span data-i18n="battle.random">Aleatório</span></button>
+                            <button type="button" class="key key-plain" id="filtersToggle1" aria-expanded="false" data-i18n="battle.filters">Filtros</button>
+                            <button type="button" class="key key-plain analyze-btn" id="analyze1" aria-expanded="false" aria-controls="teamAnalysis" data-i18n="team.analyze">Analisar time</button>
                         </div>
                         <div class="fighter-filters">
                             <select class="field filter-select" id="fighter1Type" data-i18n-title="battle.typeFilter" data-i18n-label="battle.typeFilter" title="Tipo" aria-label="Tipo">
@@ -225,14 +236,17 @@
                             <p class="fighter-placeholder" data-i18n="battle.placeholder">Time vazio</p>
                         </div>
                         <div class="roster-strip" id="roster2Strip"></div>
-                        <button type="button" class="key key-plain key-small analyze-btn" id="analyze2" aria-expanded="false" aria-controls="teamAnalysis" data-i18n="team.analyze">Analisar time</button>
                         <div class="fighter-controls" id="fighter2Controls">
                             <form class="fighter-form" id="fighter2Form">
                                 <input type="search" class="field battle-input" id="fighter2Input" list="fighter2List" data-i18n-placeholder="battle.addPlaceholder" data-i18n-label="battle.input2Label" placeholder="Pokémon" aria-label="Pokémon para o time 2" required autocomplete="off">
                                 <datalist id="fighter2List"></datalist>
                                 <button type="submit" class="key" data-i18n="battle.addButton">Adicionar</button>
                             </form>
+                        </div>
+                        <div class="fighter-actions">
                             <button type="button" class="key key-plain" id="fighter2Random" data-icon="dice"><span data-i18n="battle.random">Aleatório</span></button>
+                            <button type="button" class="key key-plain" id="filtersToggle2" aria-expanded="false" data-i18n="battle.filters">Filtros</button>
+                            <button type="button" class="key key-plain analyze-btn" id="analyze2" aria-expanded="false" aria-controls="teamAnalysis" data-i18n="team.analyze">Analisar time</button>
                         </div>
                         <div class="fighter-filters" id="fighter2Controls-filters">
                             <select class="field filter-select" id="fighter2Type" data-i18n-title="battle.typeFilter" data-i18n-label="battle.typeFilter" title="Tipo" aria-label="Tipo">
@@ -252,9 +266,11 @@
                 </div>
             </section>
 
-            <div class="play-panel" id="playPanel" hidden></div>
-
             <div class="readout team-analysis" id="teamAnalysis" aria-live="polite" hidden></div>
+            </div>
+
+            <div class="battle-side">
+            <div class="play-panel" id="playPanel" hidden></div>
 
             <div class="battle-setup">
                 <div class="difficulty-row" id="styleRow">
@@ -281,7 +297,10 @@
                 <button type="button" class="key" id="resetTeamsButton" data-i18n="battle.resetTeams">Reiniciar times</button>
             </div>
 
+            <p class="battle-last" id="battleLastLine" hidden></p>
+
             <div class="readout battle-log" id="battleLog" aria-live="polite"></div>
+            </div>
         </div>
     </section>
 

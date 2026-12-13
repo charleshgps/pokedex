@@ -222,4 +222,92 @@ describe('Sem rolagem', { concurrency: 4 }, () => {
             await check(page, 'não encontrado');
         }, { storage: { pokedexFavorites: FAVORITES } });
     }
+
+    const sprite = (id) => `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${id}.png`;
+    const fighter = (id, name, types, hp = 100) => ({ id, name, types, hp, sprite: sprite(id) });
+    const SIX = range(6).map(() => fighter(6, 'charizard-mega-x', ['fire', 'flying']));
+
+    // times prontos, sem depender da busca
+    const setRosters = (page, one, two) => page.evaluate(async ([a, b]) => {
+        await team1.ready;
+        await team2.ready;
+        [[team1, a, 0], [team2, b, 1]].forEach(([team, list, n]) => {
+            team.roster = list.map((f) => ({
+                name: f.name, id: f.id, sprite: f.sprite, types: f.types,
+                stats: { hp: f.hp, atk: 80, def: 80, satk: 80, sdef: 80, spd: 50 },
+                moves: ['Lança-Chamas Devastador', 'Investida Trovão Selvagem', 'Garra do Dragão Ancião', 'Golpe Aéreo Cortante']
+                    .map((name) => ({ name, power: 40, type: 'normal', damageClass: 'physical' })),
+                maxHp: f.hp * 3, currentHp: f.hp * 3,
+            }));
+            team.activeIndex = 0;
+            renderFighterCard(battleSides[n].card, team.roster[0]);
+            renderRosterStrip(battleSides[n].strip, team);
+        });
+        updateFightButtonState();
+    }, [one, two]);
+
+    const tap = async (page, selector) => { if (await page.isVisible(selector)) await page.click(selector); };
+
+    for (const lang of ['pt', 'en']) {
+        scenario(`batalha: preparação (${lang})`, async ({ page, url }) => {
+            await page.goto(`${url}#batalha`);
+            await check(page, 'times vazios');
+            await setRosters(page, SIX, SIX);
+            await tap(page, '#teamTab1');
+            await check(page, 'time 1 cheio');
+            await tap(page, '#teamTab2');
+            await check(page, 'time 2 cheio');
+            await tap(page, '#teamTab1');
+            await page.click('#filtersToggle1');
+            await check(page, 'filtros abertos');
+            assert.strictEqual(await page.isVisible('#fighter1Category'), true);
+            await page.click('#filtersToggle1');
+            await page.click('#analyze1');
+            await page.waitForSelector('#teamAnalysis .threat-row');
+            await check(page, 'análise');
+            await page.click('#analysisClose');
+            await page.click('#battleStylePlay');
+            await page.click('#level-hard');
+            await check(page, 'eu jogo, difícil');
+        }, { storage: { pokedexLang: lang } });
+    }
+
+    scenario('batalha: depois da luta', async ({ page, url, width }) => {
+        await page.goto(`${url}#batalha`);
+        await setRosters(page, [fighter(6, 'charizard-mega-x', ['fire'], 100)], [fighter(9, 'blastoise', ['water'], 1)]);
+        await page.click('#fightButton');
+        await page.waitForFunction(() => !document.getElementById('fightButton').disabled
+            && /venceu/.test(document.getElementById('battleLog').textContent));
+        await page.waitForTimeout(1800); // confete
+        await check(page, 'arena');
+        assert.strictEqual(await page.isVisible('#fighter1Card'), true);
+        assert.strictEqual(await page.isVisible('#fighter2Card'), true, 'os dois lados à vista');
+        if (width < 900) {
+            assert.match(await page.textContent('#battleLastLine'), /venceu/);
+            assert.strictEqual(await page.isVisible('#battleLog'), false, 'registro só na vista dele');
+            await page.click('#battleViewLog');
+        }
+        await check(page, 'registro');
+        assert.ok((await page.locator('#battleLog p:visible').count()) > 0);
+        assert.match(await page.locator('#battleLog p:visible').last().textContent(), /venceu/, 'abre no fim');
+    });
+
+    scenario('batalha: campanha e captura', async ({ page, url }) => {
+        await page.goto(`${url}#batalha`);
+        await page.click('#battleModeCampaign');
+        await page.waitForFunction(() => team2.roster.length === 3);
+        await setRosters(page, SIX, SIX);
+        await page.click('#battleStylePlay');
+        await check(page, 'campanha');
+        await page.click('#battleModeCapture');
+        await page.waitForFunction(() => wild && team2.roster.length === 1);
+        await check(page, 'captura');
+    });
+
+    scenario('batalha: captura sem time', async ({ page, url }) => {
+        await page.goto(`${url}#batalha`);
+        await page.click('#battleModeCapture');
+        await page.waitForFunction(() => wild && team2.roster.length === 1);
+        await check(page, 'captura sem time');
+    });
 });
