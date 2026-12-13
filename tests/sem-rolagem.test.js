@@ -122,6 +122,22 @@ describe('Sem rolagem', { concurrency: 4 }, () => {
         assert.ok((await visible(page, '.dex-cell')).length > 0, 'página não fica vazia');
     }, { sizes: [[360, 640]], storage: { pokedexViewedIds: [1, 122, 151] } });
 
+    scenario('pokédex: não encontrado sem favoritos', async ({ page, url }) => {
+        await page.goto(`${url}#pokedex/133`);
+        await page.waitForSelector('.evolution-node', { state: 'attached' });
+        await page.click('[data-tab=favorites]');
+        await page.fill('.input_search', 'zzzz');
+        await page.press('.input_search', 'Enter');
+        await page.waitForSelector('.pokemon-stage.not-found');
+        await check(page, 'não encontrado');
+        const spill = await page.evaluate(() => {
+            const text = document.querySelector('.pokemon_data');
+            const bottom = text.getBoundingClientRect().top + text.scrollHeight;
+            return bottom - document.querySelector('#pokedexScreen .bezel').getBoundingClientRect().bottom;
+        });
+        assert.ok(spill <= 0, `mensagem passa ${spill}px da moldura`);
+    });
+
     const POOL = ['pikachu', 'onix', 'eevee', 'mew', 'ditto', 'abra', 'snorlax', 'gengar'];
 
     scenario('pokémon do dia', async ({ page, url }) => {
@@ -220,9 +236,13 @@ describe('Sem rolagem', { concurrency: 4 }, () => {
             await page.press('.input_search', 'Enter');
             await page.waitForSelector('.pokemon-stage.not-found');
             await check(page, 'não encontrado');
-            const message = await page.locator('.pokemon_data').boundingBox();
-            const bezel = await page.locator('#pokedexScreen .bezel').boundingBox();
-            assert.ok(message.y + message.height <= bezel.y + bezel.height, 'mensagem dentro da moldura');
+            // a caixa pode encolher e o texto vazar dela: mede o texto
+            const spill = await page.evaluate(() => {
+                const text = document.querySelector('.pokemon_data');
+                const bottom = text.getBoundingClientRect().top + text.scrollHeight;
+                return bottom - document.querySelector('#pokedexScreen .bezel').getBoundingClientRect().bottom;
+            });
+            assert.ok(spill <= 0, `mensagem passa ${spill}px da moldura`);
         }, { storage: { pokedexFavorites: FAVORITES } });
     }
 

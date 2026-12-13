@@ -184,6 +184,8 @@
     align-items: baseline;
     gap: 0 12px;
     min-height: 2rem;
+    /* quem cede espaço é o visor: encolhido, o nome vazava por cima da busca */
+    flex-shrink: 0;
     padding: 0 12px;
     font-family: var(--font-screen);
     font-weight: 400;

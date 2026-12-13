@@ -132,6 +132,10 @@
     display: flex;
     flex-direction: column;
     gap: 8px;
+}
+
+/* a altura só é fixa quando há lista para paginar */
+#extraPanelFavorites.active:has(.favorites-grid) {
     height: 170px;
 }
 
@@ -148,7 +152,7 @@
         min-height: 0;
     }
 
-    .book-side #extraPanelFavorites.active {
+    .book-side #extraPanelFavorites.active:has(.favorites-grid) {
         height: 100%;
     }
 }
