@@ -5,15 +5,16 @@
     align-items: center;
     justify-content: center;
     gap: 6px;
-    min-height: 170px;
-    padding: 10px;
+    height: clamp(96px, 20vh, 170px);
+    padding: 6px;
     border: 3px solid var(--ink);
     border-radius: 8px;
 }
 
 .daily-stage img {
-    width: 120px;
-    height: 120px;
+    height: clamp(56px, 14vh, 120px);
+    aspect-ratio: 1;
+    min-height: 0;
     image-rendering: pixelated;
 }
 
@@ -23,7 +24,7 @@
 
 .daily-unknown {
     font-family: var(--font-screen);
-    font-size: 6rem;
+    font-size: clamp(4rem, 12vh, 6rem);
     line-height: 1;
     color: #1d1a2b;
 }
@@ -34,6 +35,16 @@
     font-size: 1.4rem;
     background: var(--field);
     border-radius: 6px;
+}
+
+.daily-stage-wrap {
+    position: relative;
+}
+
+#dailyCry {
+    position: absolute;
+    right: 8px;
+    bottom: 10px;
 }
 
 .daily-form {
@@ -74,6 +85,7 @@
 
 .daily-guesses {
     display: grid;
+    align-content: start;
     gap: 12px;
     list-style: none;
 }
@@ -150,4 +162,61 @@
     background: var(--field);
     border-radius: 8px;
     user-select: all;
+}
+
+@media (max-height: 760px) {
+    #dailyCry span {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+
+    .daily-guesses {
+        gap: 8px;
+        padding-block: 8px;
+    }
+
+    .daily-over .daily-top .screen-title {
+        display: none;
+    }
+
+    .daily-over .daily-stage {
+        height: 92px;
+    }
+
+    .daily-over .daily-stage img {
+        height: 52px;
+    }
+
+    .daily-result {
+        gap: 6px;
+        padding: 16px 10px 10px;
+    }
+
+    .daily-share {
+        padding: 6px 10px;
+        line-height: 1.25;
+    }
+}
+
+/* com largura de sobra, o texto para copiar fica ao lado do resto */
+@media (min-width: 560px) {
+    .daily-result {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        grid-template-rows: repeat(4, auto);
+        align-content: start;
+        column-gap: 14px;
+    }
+
+    .daily-share {
+        grid-column: 1;
+        grid-row: 1 / -1;
+    }
+
+    .daily-result > :not(.daily-share) {
+        grid-column: 2;
+    }
 }

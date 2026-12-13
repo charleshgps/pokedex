@@ -121,4 +121,35 @@ describe('Sem rolagem', { concurrency: 4 }, () => {
         await check(page, 'depois de redimensionar');
         assert.ok((await visible(page, '.dex-cell')).length > 0, 'página não fica vazia');
     }, { sizes: [[360, 640]], storage: { pokedexViewedIds: [1, 122, 151] } });
+
+    const POOL = ['pikachu', 'onix', 'eevee', 'mew', 'ditto', 'abra', 'snorlax', 'gengar'];
+
+    scenario('pokémon do dia', async ({ page, url }) => {
+        await page.clock.setFixedTime(new Date('2026-12-03T12:00:00'));
+        await page.goto(`${url}#dia`);
+        await page.waitForSelector('#dailyInput:not([disabled])');
+        await check(page, 'sem palpites');
+        const answer = await page.evaluate(async () => (await getSpeciesList()).find((s) => s.id === dailyId(dayKey())).name);
+        const wrong = POOL.filter((name) => name !== answer).slice(0, 6);
+        const guess = async (name) => {
+            const before = await page.locator('#dailyGuesses li').count();
+            await page.fill('#dailyInput', name);
+            await page.press('#dailyInput', 'Enter');
+            await page.waitForFunction((n) => document.querySelectorAll('#dailyGuesses li').length > n, before);
+        };
+        for (const name of wrong.slice(0, 5)) await guess(name);
+        await page.fill('#dailyInput', 'naoexiste');
+        await page.press('#dailyInput', 'Enter');
+        await page.waitForFunction(() => document.getElementById('dailyMessage').textContent);
+        await check(page, '5 erros e aviso');
+        assert.deepStrictEqual(await walk(page, '#dailyScreen', '#dailyGuesses li'), range(5), 'todos os palpites');
+        await guess(wrong[5]);
+        await page.click('#dailyCopy');
+        await check(page, 'resultado');
+        await page.click('#dailyTabGuesses');
+        await check(page, 'palpites no fim');
+        assert.strictEqual(await page.isVisible('#dailyResult'), false);
+        await page.click('#dailyTabResult');
+        assert.strictEqual(await page.isVisible('#dailyScreen .pager'), false, 'sem botões de página no resultado');
+    });
 });

@@ -42,7 +42,10 @@ const createPager = (list, { startAtEnd = false } = {}) => {
     };
 
     const refresh = () => {
-        if (!list.clientHeight) return; // tela escondida: o ResizeObserver chama de novo
+        if (!list.clientHeight) { // escondida: o ResizeObserver chama de novo
+            if (list.hidden) nav.hidden = true;
+            return;
+        }
         const items = [...list.children];
         items.forEach((item) => { item.hidden = false; });
         nav.hidden = true;

@@ -413,13 +413,14 @@
                 <button type="button" class="key key-small device-top-end" data-back data-icon="back"><span data-i18n="common.backMenu">Menu</span></button>
             </header>
 
-            <div class="bezel">
+            <div class="bezel daily-top">
                 <h2 class="screen-title" data-i18n="daily.title">Pokémon do dia</h2>
                 <p class="screen-hint" id="dailyStatus" aria-live="polite"></p>
-                <div class="daily-stage habitat" id="dailyStage"></div>
+                <div class="daily-stage-wrap">
+                    <div class="daily-stage habitat" id="dailyStage"></div>
+                    <button type="button" class="key key-plain" id="dailyCry" data-icon="soundOn" hidden><span data-i18n="daily.cry">Ouvir o grito</span></button>
+                </div>
             </div>
-
-            <button type="button" class="key key-plain" id="dailyCry" data-icon="soundOn" hidden><span data-i18n="daily.cry">Ouvir o grito</span></button>
 
             <form class="daily-form" id="dailyForm">
                 <input type="search" class="field" id="dailyInput" list="dailyList" data-i18n-placeholder="battle.addPlaceholder" data-i18n-label="daily.input" placeholder="Pokémon" aria-label="Nome do Pokémon" autocomplete="off" required disabled>
@@ -434,7 +435,12 @@
                 <button type="button" class="key key-small" id="dailyRetry" data-i18n="collection.retry">Tentar de novo</button>
             </div>
 
-            <ol class="readout daily-guesses" id="dailyGuesses" hidden></ol>
+            <div class="tabs" id="dailyTabs" hidden>
+                <button type="button" class="tab" id="dailyTabResult" data-i18n="daily.tabResult">Resultado</button>
+                <button type="button" class="tab" id="dailyTabGuesses" data-i18n="daily.tabGuesses">Palpites</button>
+            </div>
+
+            <ol class="readout daily-guesses fill" id="dailyGuesses" hidden></ol>
 
             <div class="bezel daily-result" id="dailyResult" hidden>
                 <p id="dailyStreak"></p>
