@@ -40,14 +40,21 @@ input:focus-visible {
 
 .screen {
     display: none;
-    min-height: 100vh;
-    padding: 20px 12px 32px;
+    /* a altura da janela; abaixo de 600px a página volta a rolar */
+    height: max(100dvh, 600px);
+    padding: 8px 12px 14px;
+}
+
+@media (max-width: 899px) {
+    .screen {
+        height: max(100dvh, 640px);
+    }
 }
 
 .screen.active {
     display: flex;
     justify-content: center;
-    align-items: flex-start;
+    align-items: center;
     animation: screen-fade-in 0.25s ease;
 }
 
@@ -71,6 +78,9 @@ input:focus-visible {
     position: relative;
     width: 100%;
     max-width: 440px;
+    height: calc(100% - 8px);
+    max-height: 900px;
+    min-height: 0;
     display: flex;
     flex-direction: column;
     gap: 16px;
@@ -80,6 +90,32 @@ input:focus-visible {
     border: 3px solid var(--ink);
     border-radius: 16px 22px 22px 16px;
     box-shadow: inset 3px 3px 0 var(--shell-light), 0 8px 0 var(--shell-deep), 0 8px 0 3px var(--ink);
+}
+
+/* Botões de página das listas */
+.pager {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+}
+
+.pager .key {
+    min-width: 56px;
+    font-size: 1.4rem;
+    line-height: 1;
+}
+
+.pager-status {
+    min-width: 4.5em;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+
+/* quem leva este nome absorve a altura que sobrar */
+.fill {
+    flex: 1;
+    min-height: 0;
 }
 
 .device-medium {
@@ -421,6 +457,42 @@ select.field {
     height: 60%;
     color: #fff;
     filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.55));
+}
+
+/* janelas baixas: topo menor e peças mais juntas */
+@media (max-width: 899px), (max-height: 930px) {
+    .device {
+        gap: 8px;
+        padding-top: 10px;
+        padding-bottom: 14px;
+    }
+
+    .device-top {
+        padding-bottom: 8px;
+    }
+
+    .device-top::before {
+        width: calc(100% + 32px);
+    }
+
+    .device-top::after {
+        display: none;
+    }
+
+    .lens {
+        width: 40px;
+        height: 40px;
+        border-width: 4px;
+    }
+
+    .bezel {
+        gap: 8px;
+        padding: 20px 12px 10px;
+    }
+
+    .bezel::before {
+        top: 6px;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {

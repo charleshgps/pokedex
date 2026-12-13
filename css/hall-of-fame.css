@@ -2,9 +2,8 @@
 .hall-of-fame-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    align-content: start;
     gap: 10px;
-    max-height: 60vh;
-    overflow-y: auto;
     padding: 12px;
     color: #f2f0fa;
     background: #2a2740;
@@ -36,6 +35,17 @@
     height: 72px;
     object-fit: contain;
     image-rendering: pixelated;
+}
+
+@media (max-width: 899px), (max-height: 930px) {
+    .hof-card {
+        padding-block: 6px;
+    }
+
+    .hof-card img {
+        width: 56px;
+        height: 56px;
+    }
 }
 
 .hof-card strong {

@@ -1,11 +1,13 @@
 /* Captura e duelo. */
-.capture-panel .field {
-    flex: 1 1 150px;
+/* "Capturados" e o botão numa linha; a geração na outra, inteira */
+#captureGen {
+    order: 1;
+    flex: 1 1 100%;
     min-width: 0;
 }
 
 .capture-panel > p {
-    flex-basis: 100%;
+    flex: 1;
 }
 
 .battle-screen.playing .capture-panel .field {
@@ -59,4 +61,11 @@
 
 .play-prompt.handoff {
     padding: 28px 12px;
+}
+
+@media (min-width: 900px) {
+    #captureGen {
+        flex: 1 1 90px;
+        order: 0;
+    }
 }

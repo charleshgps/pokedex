@@ -18,6 +18,19 @@ const compareSides = [0, 1].map((index) => ({
 }));
 let advantageRequest = 0;
 
+// Atributos ou Vantagem: um de cada vez, pra caber na janela.
+const compareResults = document.getElementById('compareResults');
+const compareTabs = document.getElementById('compareTabs');
+const compareViewTabs = {
+    stats: document.getElementById('compareTabStats'),
+    advantage: document.getElementById('compareTabAdvantage'),
+};
+const showCompareView = (view) => {
+    compareResults.dataset.view = view;
+    Object.entries(compareViewTabs).forEach(([name, tab]) => tab.classList.toggle('active', name === view));
+};
+Object.entries(compareViewTabs).forEach(([name, tab]) => tab.addEventListener('click', () => showCompareView(name)));
+
 const syncCompareUrl = () => {
     if (activeScreen !== 'compare') return;
     const ids = compareSides.map((side) => {
@@ -98,6 +111,8 @@ const drawAdvantage = async () => {
     const request = ++advantageRequest;
     const [a, b] = compareSides.map((side) => side.data);
     compareAdvantage.hidden = !(a && b);
+    compareTabs.hidden = !(a && b);
+    if (!(a && b)) showCompareView('stats');
     compareAdvantage.innerHTML = '';
     if (!a || !b) return;
 

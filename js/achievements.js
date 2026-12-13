@@ -26,6 +26,7 @@ const ACHIEVEMENTS = [
 
 const ACHIEVEMENTS_KEY = 'pokedexAchievements';
 let unlockedAchievements = readJSON(ACHIEVEMENTS_KEY, []);
+createPager(document.getElementById('achievementsGrid'));
 
 const renderAchievementsScreen = () => {
     const grid = document.getElementById('achievementsGrid');

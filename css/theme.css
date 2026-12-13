@@ -1,3 +1,23 @@
+/* Reservas com a mesma largura e altura de linha das fontes da web: sem elas
+   (internet lenta, primeira visita sem rede) o texto quebraria e nada caberia. */
+@font-face {
+    font-family: 'UI reserva';
+    src: local('Arial'), local('Helvetica'), local('Roboto');
+    size-adjust: 82%;
+    ascent-override: 122%;
+    descent-override: 24%;
+    line-gap-override: 0%;
+}
+
+@font-face {
+    font-family: 'Visor reserva';
+    src: local('Arial'), local('Helvetica'), local('Roboto');
+    size-adjust: 74%;
+    ascent-override: 105%;
+    descent-override: 30%;
+    line-gap-override: 0%;
+}
+
 :root {
     --shell: #d0103a;
     --shell-light: #e8315a;
@@ -20,8 +40,8 @@
     --good: #14682f;
     --bad: #a30f2d;
 
-    --font-ui: 'Barlow Semi Condensed', 'Arial Narrow', sans-serif;
-    --font-screen: 'Jersey 15', 'Courier New', monospace;
+    --font-ui: 'Barlow Semi Condensed', 'UI reserva', 'Arial Narrow', sans-serif;
+    --font-screen: 'Jersey 15', 'Visor reserva', 'Courier New', monospace;
     color-scheme: light;
 }
 

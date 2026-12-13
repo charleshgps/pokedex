@@ -1,6 +1,5 @@
 /* Fundo de raios do clássico "Quem é esse Pokémon?" */
 .quiz-silhouette-wrap {
-    height: 240px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -11,7 +10,8 @@
 
 .quiz-silhouette {
     width: 190px;
-    height: 190px;
+    height: 80%;
+    max-height: 190px;
     object-fit: contain;
     image-rendering: pixelated;
     filter: brightness(0);
@@ -125,4 +125,27 @@
 
 .quiz-leaderboard .quiz-leaderboard-empty {
     justify-content: center;
+}
+
+/* a silhueta fica com a altura que sobrar */
+#quizPlayArea,
+#quizPlayArea .bezel {
+    flex: 1;
+    min-height: 0;
+}
+
+#quizPlayArea .quiz-silhouette-wrap {
+    flex: 1;
+    min-height: 90px;
+}
+
+@media (max-width: 899px), (max-height: 930px) {
+    .quiz-area,
+    .quiz-timed-panel {
+        gap: 8px;
+    }
+
+    .quiz-score {
+        padding-block: 4px;
+    }
 }

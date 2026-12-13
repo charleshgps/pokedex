@@ -161,6 +161,52 @@ const updateHpBar = (fighter, cardEl) => {
     hpText.textContent = `${Math.max(0, Math.ceil(fighter.currentHp))} / ${fighter.maxHp} HP`;
 };
 
+// No celular aparece um time por vez; 0 mostra os dois lado a lado. Em tela
+// larga os dois ficam sempre à vista (ver battle.css).
+const battleRoot = document.getElementById('battleScreen');
+const fightersRow = document.getElementById('fightersRow');
+const teamTabs = [1, 2].map((n) => document.getElementById(`teamTab${n}`));
+const viewArena = document.getElementById('battleViewArena');
+const viewLog = document.getElementById('battleViewLog');
+const battleLastLine = document.getElementById('battleLastLine');
+
+const setBattleView = (view) => {
+    battleRoot.dataset.view = view;
+    const team = Number(fightersRow.dataset.team);
+    viewLog.classList.toggle('active', view === 'log');
+    viewArena.classList.toggle('active', view === 'arena' && team === 0);
+    teamTabs.forEach((tab, i) => tab.classList.toggle('active', view === 'arena' && team === i + 1));
+};
+
+const focusTeam = (n) => {
+    fightersRow.dataset.team = n;
+    setBattleView('arena');
+};
+
+teamTabs.forEach((tab, i) => tab.addEventListener('click', () => focusTeam(i + 1)));
+viewArena.addEventListener('click', () => focusTeam(0));
+viewLog.addEventListener('click', () => setBattleView('log'));
+setBattleView('arena');
+
+// a arena mostra o último lance; o resto está no Registro
+new MutationObserver(() => {
+    const last = battleLog.lastElementChild;
+    battleLastLine.hidden = !last;
+    battleLastLine.textContent = last ? last.textContent : '';
+    viewArena.hidden = !last;
+    viewLog.hidden = !last;
+    if (!last && battleRoot.dataset.view === 'log') setBattleView('arena');
+}).observe(battleLog, { childList: true });
+createPager(battleLog, { startAtEnd: true });
+
+[1, 2].forEach((n) => {
+    const toggle = document.getElementById(`filtersToggle${n}`);
+    toggle.addEventListener('click', () => {
+        const open = toggle.closest('.fighter-picker').classList.toggle('filters-open');
+        toggle.setAttribute('aria-expanded', String(open));
+    });
+});
+
 const renderRosterStrip = (stripEl, team) => {
     stripEl.innerHTML = team.roster.map((fighter, index) => `
         <img class="roster-icon${index === team.activeIndex ? ' active' : ''}${fighter.currentHp <= 0 ? ' fainted' : ''}"
@@ -175,7 +221,6 @@ const shakeCard = (cardEl) => {
 };
 
 const logMessage = (text, className = '') => {
-    battleLog.style.display = 'block';
     const p = document.createElement('p');
     p.textContent = text;
     p.className = className;
@@ -242,6 +287,7 @@ resetTeamsButton.addEventListener('click', () => {
     invalidateTeam(team1);
     invalidateTeam(team2);
     forgetTeams();
+    focusTeam(1);
     team1.roster = [];
     team1.activeIndex = 0;
     team2.roster = [];
@@ -253,7 +299,6 @@ resetTeamsButton.addEventListener('click', () => {
     roster1Strip.innerHTML = '';
     roster2Strip.innerHTML = '';
     battleLog.innerHTML = '';
-    battleLog.style.display = 'none';
     battleSides.forEach((side) => {
         side.typeSelect.value = '';
         side.genSelect.value = '';
@@ -455,8 +500,15 @@ const prepareBattle = () => {
     battleInProgress = true;
     updateFightButtonState();
     battleLog.innerHTML = '';
-    battleLog.style.display = 'block';
 
+    focusTeam(0); // a luta é vista com os dois lados
+    // o que estava aberto na preparação não pode encobrir a arena
+    closeAnalysis();
+    [1, 2].forEach((n) => {
+        const toggle = document.getElementById(`filtersToggle${n}`);
+        toggle.closest('.fighter-picker').classList.remove('filters-open');
+        toggle.setAttribute('aria-expanded', 'false');
+    });
     [...team1.roster, ...team2.roster].forEach((fighter) => { fighter.currentHp = fighter.maxHp; });
     team1.activeIndex = 0;
     team2.activeIndex = 0;

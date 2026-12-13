@@ -90,6 +90,8 @@ const finishCapture = (outcome) => {
     renderPlayPanel();
     renderCapturePanel();
     updateFightButtonState();
+    // no celular é na vista do selvagem que se procura o próximo
+    focusTeam(2);
 };
 
 // Joga uma bola. Devolve true quando o encontro acabou.

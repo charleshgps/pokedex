@@ -28,6 +28,13 @@ let daily = null; // { key, answer } depois de carregado
 let dailyToday = null; // data da tela
 let dailyRequest = 0;
 let dailyMessageKey = '';
+let dailyView = 'result'; // com o jogo terminado: 'result' ou 'guesses'
+const dailyTabs = document.getElementById('dailyTabs');
+const dailyViewTabs = {
+    result: document.getElementById('dailyTabResult'),
+    guesses: document.getElementById('dailyTabGuesses'),
+};
+createPager(dailyGuesses);
 
 const pad = (n) => String(n).padStart(2, '0');
 
@@ -176,8 +183,11 @@ const renderDaily = () => {
     dailySubmit.disabled = !loaded;
     dailyMessage.textContent = dailyMessageKey ? t(dailyMessageKey) : '';
     dailyGuesses.innerHTML = loaded ? state.guesses.map(guessRow).reverse().join('') : '';
-    dailyGuesses.hidden = !loaded || state.guesses.length === 0;
-    dailyResult.hidden = !over;
+    dailyTabs.hidden = !over;
+    Object.entries(dailyViewTabs).forEach(([name, tab]) => tab.classList.toggle('active', name === dailyView));
+    dailyGuesses.hidden = !loaded || state.guesses.length === 0 || (over && dailyView !== 'guesses');
+    dailyResult.hidden = !over || dailyView !== 'result';
+    dailyScreen.classList.toggle('daily-over', over);
     if (over) {
         dailyStreak.textContent = t('daily.streak', { n: currentStreak(dailyToday) });
         dailyShare.textContent = shareText(state);
@@ -190,6 +200,7 @@ const enterDaily = async () => {
     const request = ++dailyRequest;
     if (dailyToday !== key) {
         daily = null;
+        dailyView = 'result';
         dailyCopyMessage.textContent = '';
         dailyInput.value = '';
     }
@@ -271,6 +282,11 @@ const submitGuess = async () => {
     dailyInput.value = '';
     say('');
 };
+
+Object.entries(dailyViewTabs).forEach(([name, tab]) => tab.addEventListener('click', () => {
+    dailyView = name;
+    renderDaily();
+}));
 
 dailyForm.addEventListener('submit', (event) => {
     event.preventDefault();

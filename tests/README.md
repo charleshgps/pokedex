@@ -33,6 +33,7 @@ Se falhar, as imagens das telas ficam anexadas à execução por 7 dias (artefat
 | `offline.test.js` | o que o service worker guarda |
 | `pokemon-do-dia.test.js` | desafio diário (com o relógio fixado) |
 | `aparelho.test.js` | todas as telas em celular e computador, modo offline |
+| `sem-rolagem.test.js` | cada tela cabe na janela (celular, tablet e computador, de 360×640 a 1280×931; nos menores, também sem a fonte da web), com listas cheias |
 
 ## Bom saber
 

@@ -48,11 +48,18 @@ const renderAnalysis = async () => {
     const request = ++analysisRequest;
     analyzeButtons.forEach((button, index) => button.setAttribute('aria-expanded', String(index === analyzedSide)));
     teamAnalysis.hidden = analyzedSide === null;
+    // ocupa o lugar da arena enquanto aberta
+    battleRoot.classList.toggle('analyzing', analyzedSide !== null);
     if (analyzedSide === null) return;
 
     const { team } = battleSides[analyzedSide];
     const title = `<h3>${t('team.title', { label: t(`battle.team${analyzedSide + 1}Label`) })}</h3>`;
-    const show = (body) => { teamAnalysis.innerHTML = title + body; };
+    const close = `<button type="button" class="key key-small" id="analysisClose">‹ ${t('team.close')}</button>`;
+    const show = (body) => {
+        teamAnalysis.innerHTML = close + title + body;
+        const list = teamAnalysis.querySelector('.threat-list');
+        if (list) createPager(list);
+    };
 
     if (team.roster.length === 0) {
         show(`<p>${t('team.empty')}</p>`);
@@ -77,7 +84,7 @@ const renderAnalysis = async () => {
             <span>${t('team.suggest')}</span>
             ${result.suggestions.map((type) => `<span class="suggestion" data-type="${type}">${typeLabel(type)}</span>`).join('')}
         </div>`;
-    show(`<ul class="threat-list">${rows}</ul>${suggestions}`);
+    show(`<ul class="threat-list fill">${rows}</ul>${suggestions}`);
 };
 
 analyzeButtons.forEach((button, index) => button.addEventListener('click', () => {
@@ -85,7 +92,13 @@ analyzeButtons.forEach((button, index) => button.addEventListener('click', () =>
     renderAnalysis();
 }));
 
+const closeAnalysis = () => {
+    analyzedSide = null;
+    renderAnalysis();
+};
+
 teamAnalysis.addEventListener('click', (event) => {
+    if (event.target.closest('#analysisClose')) closeAnalysis();
     if (event.target.closest('#analysisRetry')) renderAnalysis();
 });
 

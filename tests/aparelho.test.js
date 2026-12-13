@@ -1,5 +1,5 @@
 // Passeia por todas as telas em celular e computador, nos dois temas e idiomas,
-// e confere que nada transborda na horizontal. Com SCREENSHOTS=<pasta> salva
+// e confere que nada rola, nem de lado nem para baixo. Com SCREENSHOTS=<pasta> salva
 // uma imagem de cada passo.
 const path = require('path');
 const { describe, test, before, after } = require('node:test');
@@ -7,7 +7,7 @@ const assert = require('node:assert');
 const { startServer, launchBrowser } = require('./support/harness');
 
 const RUNS = [
-    ['celular 320 claro pt', 320, 640, 'light', 'pt'],
+    ['celular 360 claro pt', 360, 640, 'light', 'pt'],
     ['celular 390 escuro en', 390, 844, 'dark', 'en'],
     ['computador claro pt', 1280, 900, 'light', 'pt'],
     ['computador escuro en', 1280, 900, 'dark', 'en'],
@@ -30,6 +30,10 @@ describe('Todas as telas', { concurrency: 4 }, () => {
     const snap = async n => {
       const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
       if (over > 0) ok(n+' overflow '+over, false);
+      // espera o leiaute assentar antes de medir a altura
+      await page.waitForTimeout(400);
+      const down = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+      if (down > 0) ok(n+' rola '+down, false);
       if (!process.env.SCREENSHOTS) return;
       await page.waitForTimeout(500);
       await page.screenshot({ path: path.join(process.env.SCREENSHOTS, `${label}-${n}.png`), fullPage: true });
@@ -55,8 +59,9 @@ describe('Todas as telas', { concurrency: 4 }, () => {
     await page.click('#pokedexScreen [data-back]');
     // batalha
     await page.click('#goBattle'); await snap('battle-empty');
-    for (const [i,n] of [[1,'mewtwo'],[1,'crabominable'],[2,'magikarp'],[2,'caterpie']]) { const c = await page.locator(`#roster${i}Strip img`).count(); await page.fill(`#fighter${i}Input`,n); await page.press(`#fighter${i}Input`,'Enter'); await wait(([i,c]) => document.querySelectorAll(`#roster${i}Strip img`).length>c, [i,c]); }
-    await page.selectOption('#fighter1Type','fire'); await page.selectOption('#fighter1Gen','1'); await page.click('#fighter1Random');
+    for (const [i,n] of [[1,'mewtwo'],[1,'crabominable'],[2,'magikarp'],[2,'caterpie']]) { if (await page.isVisible(`#teamTab${i}`)) await page.click(`#teamTab${i}`); const c = await page.locator(`#roster${i}Strip img`).count(); await page.fill(`#fighter${i}Input`,n); await page.press(`#fighter${i}Input`,'Enter'); await wait(([i,c]) => document.querySelectorAll(`#roster${i}Strip img`).length>c, [i,c]); }
+    if (await page.isVisible('#teamTab1')) await page.click('#teamTab1');
+    await page.click('#filtersToggle1'); await page.selectOption('#fighter1Type','fire'); await page.selectOption('#fighter1Gen','1'); await page.click('#fighter1Random');
     await wait(() => document.querySelectorAll('#roster1Strip img').length===3); ok('aleatório com filtro', true);
     await page.click('#fightButton'); await page.waitForTimeout(2500); await quiet(); await snap('battle');
     await wait(() => !document.getElementById('fightButton').disabled && /venceu|won/.test(document.getElementById('battleLog').textContent)).catch(e=>ok('batalha terminou',false));

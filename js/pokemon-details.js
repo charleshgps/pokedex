@@ -10,6 +10,7 @@ const btnFavorite = document.getElementById('btnFavorite');
 const pokemonDescriptionEl = document.getElementById('pokemonDescription');
 const extraTabs = document.querySelectorAll('.extra-tab');
 const extraPanels = {
+    status: document.getElementById('extraPanelStatus'),
     about: document.getElementById('extraPanelAbout'),
     weaknesses: document.getElementById('extraPanelWeaknesses'),
     evolution: document.getElementById('extraPanelEvolution'),
@@ -45,6 +46,7 @@ const renderFavoritesPanel = () => {
             <span>#${fav.id} ${capitalize(fav.name)}</span>
         </button>
     `).join('')}</div>`;
+    createPager(panel.querySelector('.favorites-grid'));
     panel.querySelectorAll('.favorite-item').forEach((btn) => {
         btn.addEventListener('click', () => renderPokemon(Number(btn.dataset.id)));
     });
@@ -93,6 +95,20 @@ const activateTab = (tabName) => {
 extraTabs.forEach((tab) => {
     tab.addEventListener('click', () => activateTab(tab.dataset.tab));
 });
+
+// Em tela estreita os atributos moram na aba Status; na larga, ficam fixos.
+const statsList = document.querySelector('.stats');
+const wideScreen = window.matchMedia('(min-width: 900px)');
+const placeStats = () => {
+    if (wideScreen.matches) {
+        document.getElementById('pokedexExtra').before(statsList);
+        if (extraPanels.status.classList.contains('active')) activateTab('about');
+    } else {
+        extraPanels.status.append(statsList);
+    }
+};
+wideScreen.addEventListener('change', placeStats);
+placeStats();
 
 // --- Descrição (Pokédex entry) ---
 // A PokeAPI não tem flavor text em pt-BR (só nome de golpes/espécies em
