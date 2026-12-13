@@ -1,22 +1,17 @@
 /* Tela de menu */
 
-.menu-screen.active {
-    align-items: center;
-}
-
 .menu-lcd {
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: space-between;
-    height: 240px;
-    padding: 14px 12px 30px;
+    padding: clamp(6px, 1.5vh, 14px) 12px clamp(10px, 3vh, 30px);
 }
 
 .menu-title {
     font-family: var(--font-screen);
     font-weight: 400;
-    font-size: clamp(3.4rem, 17vw, 4.6rem);
+    font-size: clamp(2.8rem, min(17vw, 9vh), 4.6rem);
     line-height: 1;
     color: var(--yellow);
     text-shadow: 3px 0 0 var(--ink), -3px 0 0 var(--ink), 0 3px 0 var(--ink), 0 -3px 0 var(--ink), 3px 3px 0 var(--ink), -3px -3px 0 var(--ink), 3px -3px 0 var(--ink), -3px 3px 0 var(--ink), 0 7px 0 var(--ink);
@@ -24,7 +19,7 @@
 
 .menu-sprite {
     max-width: 60%;
-    height: 112px;
+    height: clamp(56px, 14vh, 112px);
     object-fit: contain;
     object-position: bottom;
     image-rendering: pixelated;
@@ -37,12 +32,12 @@
 .menu-buttons {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 16px 12px;
+    gap: clamp(10px, 1.8vh, 16px) 12px;
 }
 
 .menu-btn {
     flex-direction: column;
-    min-height: 84px;
+    min-height: clamp(56px, 10vh, 84px);
     font-size: 1.15rem;
 }
 
@@ -72,7 +67,7 @@
 .menu-buttons .menu-btn-daily {
     grid-column: 1 / -1;
     flex-direction: row;
-    min-height: 56px;
+    min-height: clamp(44px, 7vh, 56px);
     background: #6b3a8f;
 }
 

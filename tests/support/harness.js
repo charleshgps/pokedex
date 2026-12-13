@@ -38,6 +38,23 @@ const startServer = () => new Promise((resolve) => {
 // Usa o Chrome instalado. BROWSER_CHANNEL=msedge, por exemplo, troca.
 const launchBrowser = () => chromium.launch({ channel: process.env.BROWSER_CHANNEL || 'chrome' });
 
+// Quanto a página passa da janela e quais controles visíveis não dá pra tocar.
+const fits = (page) => page.evaluate(async () => {
+    document.querySelectorAll('.achievement-toast').forEach((toast) => toast.remove());
+    // espera a animação de entrada e os redimensionamentos
+    await new Promise((done) => setTimeout(done, 350));
+    const root = document.documentElement;
+    const cobertos = [...document.querySelectorAll('.screen.active :is(button, input, select)')]
+        .filter((el) => el.checkVisibility())
+        .filter((el) => {
+            const box = el.getBoundingClientRect();
+            const hit = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+            return !(hit && el.contains(hit));
+        })
+        .map((el) => el.id || el.textContent.trim() || el.className);
+    return { sobraV: root.scrollHeight - innerHeight, sobraH: root.scrollWidth - innerWidth, cobertos };
+});
+
 const helpersFor = (p, U) => {
     const w = (fn, arg) => p.waitForFunction(fn, arg, { timeout: 25000 });
     const eq = (actual, expected, message) => assert.deepStrictEqual(
@@ -89,4 +106,4 @@ const suite = (title, register) => describe(title, { concurrency: 4 }, () => {
     }));
 });
 
-module.exports = { suite, startServer, launchBrowser };
+module.exports = { suite, startServer, launchBrowser, fits };
