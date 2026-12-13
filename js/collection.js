@@ -30,11 +30,12 @@ const markCaptured = (id) => {
 
 const collectionCaptured = document.getElementById('collectionCaptured');
 const collectionTotal = document.getElementById('collectionTotal');
-const collectionGenTabs = document.getElementById('collectionGenTabs');
+const collectionGenName = document.getElementById('collectionGenName');
 const collectionGenCount = document.getElementById('collectionGenCount');
 const collectionGrid = document.getElementById('collectionGrid');
 const collectionError = document.getElementById('collectionError');
 
+const collectionPager = createPager(collectionGrid);
 let collectionRegion = 0;
 let collectionNames = new Map();
 let collectionRequest = 0;
@@ -76,9 +77,7 @@ const drawCollection = () => {
         seen: ids.filter((id) => seen.has(id)).length,
         total: ids.length,
     });
-    collectionGenTabs.querySelectorAll('.tab').forEach((tab, index) => {
-        tab.classList.toggle('active', index === collectionRegion);
-    });
+    collectionGenName.textContent = region.name;
     collectionGrid.innerHTML = ids.map((id) => collectionCell(id, seen.has(id))).join('');
 };
 
@@ -98,16 +97,14 @@ const renderCollectionScreen = async () => {
     drawCollection();
 };
 
-collectionGenTabs.innerHTML = COLLECTION_REGIONS
-    .map((region) => `<button type="button" class="tab">${region.name}</button>`)
-    .join('');
-
-collectionGenTabs.querySelectorAll('.tab').forEach((tab, index) => {
-    tab.addEventListener('click', () => {
-        collectionRegion = index;
-        drawCollection();
-    });
-});
+// as setas dão a volta: depois de Paldea vem Kanto
+const turnRegion = (step) => {
+    collectionRegion = (collectionRegion + step + COLLECTION_REGIONS.length) % COLLECTION_REGIONS.length;
+    drawCollection();
+    collectionPager.first();
+};
+document.getElementById('collectionPrevGen').addEventListener('click', () => turnRegion(-1));
+document.getElementById('collectionNextGen').addEventListener('click', () => turnRegion(1));
 
 collectionGrid.addEventListener('click', (event) => {
     const cell = event.target.closest('.dex-cell.seen');

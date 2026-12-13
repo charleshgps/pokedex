@@ -350,18 +350,24 @@
                 <button type="button" class="key key-small device-top-end" data-back data-icon="back"><span data-i18n="common.backMenu">Menu</span></button>
             </header>
 
-            <div class="tabs collection-tabs" id="collectionGenTabs"></div>
+            <div class="region-picker">
+                <button type="button" class="key key-small" id="collectionPrevGen" data-i18n-label="collection.prevRegion" aria-label="Região anterior">‹</button>
+                <span class="region-name" id="collectionGenName" aria-live="polite"></span>
+                <button type="button" class="key key-small" id="collectionNextGen" data-i18n-label="collection.nextRegion" aria-label="Próxima região">›</button>
+            </div>
 
-            <div class="bezel">
+            <div class="bezel fill">
                 <h2 class="screen-title" data-i18n="collection.title">Minha coleção</h2>
-                <p class="screen-hint" id="collectionTotal"></p>
-                <p class="screen-hint" id="collectionCaptured"></p>
-                <p class="screen-hint" id="collectionGenCount"></p>
+                <div class="collection-summary">
+                    <p class="screen-hint" id="collectionTotal"></p>
+                    <p class="screen-hint" id="collectionCaptured"></p>
+                    <p class="screen-hint" id="collectionGenCount"></p>
+                </div>
                 <div class="collection-error" id="collectionError" hidden>
                     <p data-i18n="collection.error">Não foi possível carregar os nomes.</p>
                     <button type="button" class="key key-small" id="collectionRetry" data-i18n="collection.retry">Tentar de novo</button>
                 </div>
-                <div class="collection-grid" id="collectionGrid"></div>
+                <div class="collection-grid fill" id="collectionGrid"></div>
             </div>
         </div>
     </section>

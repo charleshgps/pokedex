@@ -18,7 +18,7 @@ suite('Coleção e comparar', (test) => {
     await p.click('.dex-cell.seen[data-id="3"]'); await w(()=>document.querySelector('.pokemon_name').textContent==='venusaur');
     eq(await p.evaluate(()=>location.hash),'#pokedex/3','abre'); await p.goBack(); eq(await screen(),'collectionScreen','voltar'); });
   test('aba de geração troca o intervalo', async ({p,eq,U}) => {
-    await p.goto(U+'#colecao'); await p.click('#collectionGenTabs >> text=Johto'); eq(await p.locator('.dex-cell').count(),100,'johto');
+    await p.goto(U+'#colecao'); await p.click('#collectionNextGen'); eq(await p.locator('.dex-cell').count(),100,'johto');
     eq(await p.locator('.dex-cell').first().getAttribute('data-id'),'152','primeiro'); });
   test('vistos corrompidos não quebram o app', async ({p,eq,U}) => {
     await p.addInitScript(()=>localStorage.setItem('pokedexViewedIds','{"a":1}'));

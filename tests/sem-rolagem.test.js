@@ -93,4 +93,32 @@ describe('Sem rolagem', { concurrency: 4 }, () => {
         await check(page, 'depois');
         assert.ok((await visible(page, '.hof-card')).includes(first), 'continua onde estava');
     }, { sizes: [[390, 640]], storage: { pokedexHallOfFame: HALL } });
+
+    const openCollection = async (page, url) => {
+        await page.goto(`${url}#colecao`);
+        await page.waitForSelector('.dex-name');
+    };
+
+    scenario('coleção', async ({ page, url }) => {
+        await openCollection(page, url);
+        await check(page, 'kanto');
+        await page.click('#collectionNextGen');
+        await check(page, 'johto');
+        assert.strictEqual(await page.textContent('#collectionGenName'), 'Johto');
+        assert.strictEqual(await page.locator('.dex-cell').count(), 100);
+        assert.ok((await page.textContent('#collectionScreen .pager-status')).startsWith('1 /'), 'região nova começa na 1');
+        await page.click('#collectionPrevGen');
+        await page.click('#collectionPrevGen');
+        assert.strictEqual(await page.textContent('#collectionGenName'), 'Paldea', 'dá a volta');
+        await check(page, 'paldea');
+    }, { storage: { pokedexViewedIds: range(151).map((i) => i + 1) } });
+
+    scenario('coleção redimensionada na última página', async ({ page, url }) => {
+        await openCollection(page, url);
+        const next = page.locator('#collectionScreen .pager-next');
+        while (!(await next.isDisabled())) await next.click();
+        await page.setViewportSize({ width: 1280, height: 600 });
+        await check(page, 'depois de redimensionar');
+        assert.ok((await visible(page, '.dex-cell')).length > 0, 'página não fica vazia');
+    }, { sizes: [[360, 640]], storage: { pokedexViewedIds: [1, 122, 151] } });
 });
