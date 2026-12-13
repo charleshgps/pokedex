@@ -61,7 +61,7 @@
     }
 }
 
-@media (max-height: 760px) {
+@media (max-width: 899px), (max-height: 930px) {
     .achievements-grid {
         gap: 10px 8px;
         padding: 10px 8px;

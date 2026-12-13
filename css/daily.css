@@ -164,7 +164,7 @@
     user-select: all;
 }
 
-@media (max-height: 760px) {
+@media (max-width: 899px), (max-height: 930px) {
     #dailyCry span {
         position: absolute;
         width: 1px;

@@ -14,6 +14,8 @@ const createPager = (list, { startAtEnd = false } = {}) => {
     const next = nav.querySelector('.pager-next');
     const status = nav.querySelector('.pager-status');
 
+    const watched = new WeakSet();
+
     // primeiro item à vista: é ele que continua na tela quando o tamanho muda
     let anchor = startAtEnd ? Infinity : 0;
     let page = 0;
@@ -47,7 +49,14 @@ const createPager = (list, { startAtEnd = false } = {}) => {
             return;
         }
         const items = [...list.children];
-        items.forEach((item) => { item.hidden = false; });
+        items.forEach((item) => {
+            item.hidden = false;
+            // observar de novo reiniciaria a medição, sem parar
+            if (!watched.has(item)) {
+                watched.add(item);
+                sizes.observe(item, { box: 'border-box' });
+            }
+        });
         nav.hidden = true;
         if (items.length === 0) return;
         perPage = measure();
@@ -70,7 +79,9 @@ const createPager = (list, { startAtEnd = false } = {}) => {
     prev.addEventListener('click', () => turn(-1));
     next.addEventListener('click', () => turn(1));
 
-    new ResizeObserver(refresh).observe(list);
+    // a lista muda de tamanho com a janela; os itens, quando a fonte ou a imagem chega
+    const sizes = new ResizeObserver(refresh);
+    sizes.observe(list);
     new MutationObserver(() => {
         if (startAtEnd) anchor = Infinity; // chegou lance novo
         refresh();

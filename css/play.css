@@ -150,7 +150,7 @@
 }
 
 /* banco e desistir na mesma linha; no espaço curto, só os ícones */
-@media (max-width: 899px), (max-height: 760px) {
+@media (max-width: 899px), (max-height: 930px) {
     .play-panel {
         flex-direction: row;
         flex-wrap: wrap;
@@ -181,6 +181,27 @@
 
     .move-btn {
         padding: 4px 6px;
+    }
+
+    /* tipo, força e aviso de efeito correm juntos, para o golpe não crescer */
+    .move-text {
+        display: block;
+    }
+
+    .move-name {
+        display: block;
+    }
+
+    .move-info {
+        margin-right: 6px;
+    }
+
+    .play-panel {
+        gap: 4px;
+    }
+
+    .play-prompt {
+        padding-block: 2px;
     }
 
     .move-btn .type-badge,

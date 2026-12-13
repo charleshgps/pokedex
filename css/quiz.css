@@ -139,7 +139,7 @@
     min-height: 90px;
 }
 
-@media (max-height: 760px) {
+@media (max-width: 899px), (max-height: 930px) {
     .quiz-area,
     .quiz-timed-panel {
         gap: 8px;

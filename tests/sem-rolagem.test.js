@@ -3,8 +3,9 @@ const { describe, test, before, after } = require('node:test');
 const assert = require('node:assert');
 const { startServer, launchBrowser, fits } = require('./support/harness');
 
-const SIZES = [[360, 640], [390, 700], [1280, 600], [1366, 650]];
-const NADA_SOBRA = { sobraV: 0, sobraH: 0, cobertos: [] };
+// inclui celular alto, tablet e computador com mais de 760 de altura
+const SIZES = [[360, 640], [390, 700], [360, 800], [390, 844], [700, 800], [1280, 600], [1366, 650], [1280, 780], [1280, 890], [1280, 931]];
+const NADA_SOBRA = { sobraV: 0, sobraH: 0, cobertos: [], cortados: [] };
 
 const check = async (page, label) => assert.deepStrictEqual(await fits(page), NADA_SOBRA, label);
 
@@ -37,10 +38,14 @@ describe('Sem rolagem', { concurrency: 4 }, () => {
 
     // Uma página nova por caso, já com o que ele precisar no localStorage.
     const scenario = (name, body, { sizes = SIZES, storage = {} } = {}) => {
-        for (const [width, height] of sizes) {
-            test(`${name} ${width}x${height}`, { timeout: 120000 }, async () => {
+        // nos menores, também sem a fonte da web (internet lenta ou primeira visita sem rede)
+        const runs = [...sizes.map((size) => [...size, false]),
+            ...sizes.filter(([w, h]) => (w === 360 && h === 640) || (w === 1280 && h === 600)).map((size) => [...size, true])];
+        for (const [width, height, noFonts] of runs) {
+            test(`${name} ${width}x${height}${noFonts ? ' sem a fonte' : ''}`, { timeout: 120000 }, async () => {
                 const context = await browser.newContext({ viewport: { width, height }, serviceWorkers: 'block' });
                 try {
+                    if (noFonts) await context.route(/fonts\.(googleapis|gstatic)\.com/, (route) => route.abort());
                     const page = await context.newPage();
                     page.setDefaultTimeout(20000);
                     const errors = [];
@@ -319,7 +324,7 @@ describe('Sem rolagem', { concurrency: 4 }, () => {
         await page.goto(`${url}#batalha`);
         await page.click('#battleModeCampaign');
         await page.waitForFunction(() => team2.roster.length === 3);
-        await setRosters(page, SIX, SIX);
+        await setRosters(page, SIX.map((f) => ({ ...f, name: 'charizard-mega-x' })), SIX);
         await page.click('#battleStylePlay');
         await check(page, 'campanha');
         await page.click('#battleModeCapture');
@@ -405,4 +410,78 @@ describe('Sem rolagem', { concurrency: 4 }, () => {
         // no celular a luta automática mostra o último lance; na tela larga, o registro
         assert.strictEqual(await page.locator('#battleLastLine, #battleLog p').filter({ visible: true }).count() > 0, true);
     });
+
+    // uma fonte ou imagem que chega depois muda a altura dos itens, não a da lista
+    scenario('páginas refeitas quando os itens crescem', async ({ page, url }) => {
+        await page.goto(`${url}#hall`);
+        await page.waitForSelector('#hallOfFameScreen .pager-status');
+        await page.waitForTimeout(800);
+        const before = await page.textContent('#hallOfFameScreen .pager-status');
+        await page.addStyleTag({ content: '.hof-card { padding-block: 40px; }' });
+        await page.waitForTimeout(800);
+        assert.notStrictEqual(await page.textContent('#hallOfFameScreen .pager-status'), before);
+        await check(page, 'itens maiores');
+        const spill = await page.evaluate(() => {
+            const items = [...document.querySelectorAll('#hallOfFameScreen .hof-card')].filter((el) => !el.hidden);
+            return Math.round(items.at(-1).getBoundingClientRect().bottom - items[0].parentElement.getBoundingClientRect().bottom);
+        });
+        assert.ok(spill <= 0, `item passa ${spill}px da lista`);
+    }, { sizes: [[360, 800], [1280, 780]], storage: { pokedexHallOfFame: HALL } });
+
+    // golpes de nome comprido e todos com aviso de efeito: o painel mais alto possível
+    scenario('luta: captura no pior caso', async ({ page, url }) => {
+        await page.goto(`${url}#batalha`);
+        await page.click('#battleModeCapture');
+        await page.waitForFunction(() => wild && team2.roster.length === 1);
+        await setRosters(page, SIX.map((f) => ({ ...f, name: 'charizard-mega-x' })), [fighter(740, 'crabominable-mega-x', ['rock', 'steel'], 100)]);
+        await page.click('#fightButton');
+        await page.waitForSelector('#playPanel .move-btn:not([disabled])');
+        await page.waitForTimeout(800);
+        assert.strictEqual(await page.locator('#playPanel .move-btn:has-text("fraco")').count(), 4);
+        await check(page, 'pior caso');
+    }, { sizes: [[360, 640], [1280, 600], [1280, 931]] });
+
+    for (const lang of ['pt', 'en']) {
+        scenario(`luta: registro e tipos (${lang})`, async ({ page, url }) => {
+            await page.goto(`${url}#batalha`);
+            await setRosters(page, SIX, SIX);
+            await page.click('#battleStylePlay');
+            await page.click('#fightButton');
+            await page.waitForSelector('#playPanel .move-btn:not([disabled])');
+            await page.evaluate(() => logMessage(t('battle.log.attack', {
+                attacker: 'Charizard-mega-x', move: 'Lança-Chamas Devastador', damage: 126, defender: 'Charizard-mega-x',
+            }) + t('battle.log.crit') + t('battle.log.notVeryEffective')));
+            await page.waitForTimeout(400);
+            await check(page, 'lance longo');
+            const spill = await page.evaluate(() => {
+                const log = document.getElementById('battleLog');
+                const lines = [...log.children].filter((line) => line.checkVisibility());
+                return Math.round(lines.at(-1).getBoundingClientRect().bottom - log.getBoundingClientRect().bottom);
+            });
+            assert.ok(spill <= 0, `o lance passa ${spill}px do registro`);
+            assert.strictEqual(await page.isVisible('#fighter2Card .type-badge >> nth=0'), true, 'tipo do adversário');
+        }, { sizes: [[360, 640], [390, 844], [1280, 600]], storage: { pokedexLang: lang } });
+    }
+
+    // abaixo do suportado a página rola, mas nada pode ficar tampado
+    scenario('tela pequena: a busca continua livre', async ({ page, url }) => {
+        await page.goto(`${url}#pokedex/133`);
+        await page.waitForSelector('.evolution-node', { state: 'attached' });
+        await page.click('[data-tab=favorites]');
+        await page.waitForTimeout(500);
+        await page.locator('.input_search').scrollIntoViewIfNeeded();
+        const free = await page.evaluate(() => {
+            const input = document.querySelector('.input_search');
+            const box = input.getBoundingClientRect();
+            return document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2) === input;
+        });
+        assert.strictEqual(free, true, 'busca tampada');
+    }, { sizes: [[360, 600], [640, 360], [740, 360], [568, 320]], storage: { pokedexFavorites: FAVORITES } });
+
+    // fora dos tamanhos suportados, mas uma janela comum: os cartões não podem ser cortados
+    scenario('batalha em janela estreita', async ({ page, url }) => {
+        await page.goto(`${url}#batalha`);
+        await setRosters(page, SIX, SIX);
+        await check(page, 'preparação');
+    }, { sizes: [[600, 700], [900, 600]] });
 });

@@ -378,8 +378,19 @@
     display: none;
 }
 
+.roster-strip {
+    flex-wrap: nowrap;
+}
+
+.roster-icon {
+    flex: 0 1 34px;
+    min-width: 0;
+    height: auto;
+    aspect-ratio: 1;
+}
+
 /* um time por vez no celular */
-@media (max-width: 559px) {
+@media (max-width: 899px) {
     .fighters-row {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 8px;
@@ -415,7 +426,7 @@
     }
 }
 
-@media (max-height: 760px) {
+@media (max-width: 899px), (max-height: 930px) {
     .battle-arena .screen-title,
     .battle-arena .screen-hint,
     .battle-setup .setup-label,
@@ -507,7 +518,7 @@
     }
 }
 
-@media (max-width: 899px), (max-height: 760px) {
+@media (max-width: 899px), (max-height: 930px) {
     .battle-screen.playing .fighter-card {
         flex: none;
         gap: 2px;
@@ -518,7 +529,7 @@
         height: clamp(48px, 8vh, 96px);
     }
 
-    .battle-screen.playing :is(.side-name, .fighter-types) {
+    .battle-screen.playing .side-name {
         display: none;
     }
 
@@ -555,7 +566,7 @@
     display: none;
 }
 
-@media (max-width: 559px) {
+@media (max-width: 899px) {
     .battle-screen.playing .roster-strip {
         flex-wrap: nowrap;
         gap: 2px;
@@ -599,4 +610,134 @@
 
 .fighter-form .field {
     padding-inline: 6px;
+}
+
+/* em espaço curto os tipos ficam no canto do cartão, sem gastar altura */
+@media (max-width: 899px), (max-height: 930px) {
+    .fighter-card {
+        position: relative;
+    }
+
+    .fighter-types {
+        flex-direction: column;
+        gap: 4px;
+        position: absolute;
+        top: 4px;
+        left: 4px;
+        z-index: 1;
+    }
+
+    .fighter-types .type-badge {
+        width: 22px;
+        height: 22px;
+    }
+}
+
+/* lance comprido em tela estreita: botões de página em coluna, texto mais largo */
+@media (max-width: 899px) {
+    .battle-screen.playing .battle-log {
+        padding: 4px 48px 4px 6px;
+        line-height: 1.2;
+    }
+
+    .battle-screen.playing .battle-log p {
+        padding-block: 1px;
+        padding-left: 6px;
+    }
+
+    .battle-screen.playing .battle-side > .pager:not([hidden]) {
+        flex-direction: column;
+        right: 4px;
+        bottom: 4px;
+    }
+}
+
+/* celular baixo, um time à vista: cartão deitado, com o sprite ao lado */
+@media (max-width: 899px) and (max-height: 760px) {
+    .fighters-row:not([data-team="0"]) .fighter-picker:not(.filters-open) > .fighter-card {
+        display: grid;
+        grid-template-columns: auto auto minmax(0, 1fr);
+        align-content: center;
+        gap: 2px 8px;
+        padding: 2px 6px;
+    }
+
+    .fighters-row:not([data-team="0"]) .fighter-picker:not(.filters-open) > .fighter-card > * {
+        grid-column: 3;
+    }
+
+    /* no cartão deitado os tipos têm coluna própria, para não tampar o desenho */
+    .fighters-row:not([data-team="0"]) .fighter-picker:not(.filters-open) > .fighter-card > .fighter-types {
+        position: static;
+        grid-column: 1;
+        grid-row: 1 / span 3;
+        align-self: center;
+    }
+
+    .fighters-row:not([data-team="0"]) .fighter-picker:not(.filters-open) > .fighter-card > .fighter-sprite {
+        grid-column: 2;
+        grid-row: 1 / span 3;
+        align-self: center;
+        width: 56px;
+        height: 56px;
+    }
+
+    .fighters-row:not([data-team="0"]) .fighter-picker:not(.filters-open) > .fighter-card > .fighter-placeholder {
+        grid-column: 1 / -1;
+        justify-self: center;
+    }
+
+    .fighters-row:not([data-team="0"]) .hp-bar-container {
+        height: 10px;
+    }
+
+    .fighters-row:not([data-team="0"]) .fighter-name {
+        font-size: 1.05rem;
+    }
+
+    .battle-arena.bezel {
+        gap: 6px;
+        padding-block: 6px;
+    }
+
+    .battle-screen .device,
+    .battle-main,
+    .battle-side,
+    .fighter-picker,
+    .battle-setup,
+    .difficulty-row {
+        gap: 6px;
+    }
+
+    .campaign-panel {
+        flex-wrap: nowrap;
+        padding: 3px 8px;
+        line-height: 1.1;
+    }
+
+    .campaign-panel > p {
+        flex: 1;
+    }
+
+    .campaign-panel .key {
+        flex: 0 1 auto;
+    }
+
+    .capture-panel {
+        flex-wrap: wrap;
+    }
+}
+
+/* captura em duas colunas: contagem, geração e botão numa linha só */
+@media (min-width: 900px) {
+    .campaign-panel.capture-panel {
+        padding-block: 4px;
+    }
+}
+
+/* no celular o painel da captura acompanha o selvagem, não o seu time */
+@media (max-width: 899px) {
+    .battle-main:has(.fighters-row:not([data-team="2"])) .capture-panel {
+        display: none;
+    }
 }

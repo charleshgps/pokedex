@@ -52,7 +52,30 @@ const fits = (page) => page.evaluate(async () => {
             return !(hit && el.contains(hit));
         })
         .map((el) => el.id || el.textContent.trim() || el.className);
-    return { sobraV: root.scrollHeight - innerHeight, sobraH: root.scrollWidth - innerWidth, cobertos };
+    // caixas cujo conteúdo não cabe nelas (vazando ou cortado)
+    const cortados = [...document.querySelectorAll('.screen.active :is(.device, .fighter-card)')]
+        .filter((el) => el.checkVisibility() && el.scrollHeight - el.clientHeight > 4)
+        .map((el) => el.id || el.className);
+    // o texto do nome e da vida não pode ficar debaixo dos símbolos de tipo
+    for (const card of document.querySelectorAll('.screen.active .fighter-card')) {
+        const badges = [...card.querySelectorAll('.type-badge')].filter((el) => el.checkVisibility());
+        const sprite = card.querySelector('.fighter-sprite');
+        if (sprite?.checkVisibility()) {
+            const s = sprite.getBoundingClientRect();
+            if (badges.map((badge) => badge.getBoundingClientRect()).some((b) =>
+                s.left < b.right - 1 && s.right > b.left + 1 && s.top < b.bottom - 1 && s.bottom > b.top + 1)) cobertos.push('tipo sobre o desenho');
+        }
+        for (const text of card.querySelectorAll('.fighter-name, .hp-text')) {
+            if (!text.checkVisibility()) continue;
+            const range = document.createRange();
+            range.selectNodeContents(text);
+            const lines = [...range.getClientRects()];
+            const hit = badges.map((badge) => badge.getBoundingClientRect()).some((b) => lines.some((l) =>
+                l.left < b.right - 1 && l.right > b.left + 1 && l.top < b.bottom - 1 && l.bottom > b.top + 1));
+            if (hit) cobertos.push(`tipo sobre ${text.textContent.trim()}`);
+        }
+    }
+    return { sobraV: root.scrollHeight - innerHeight, sobraH: root.scrollWidth - innerWidth, cobertos, cortados };
 });
 
 const helpersFor = (p, U) => {

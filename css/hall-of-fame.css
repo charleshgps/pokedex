@@ -37,7 +37,7 @@
     image-rendering: pixelated;
 }
 
-@media (max-height: 760px) {
+@media (max-width: 899px), (max-height: 930px) {
     .hof-card {
         padding-block: 6px;
     }

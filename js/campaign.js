@@ -87,7 +87,8 @@ const setBattleMode = (mode) => {
     const previous = battleMode;
     battleMode = mode;
     // na captura, com time pronto, já mostra o selvagem ao lado dele
-    focusTeam(mode === 'capture' && team1.roster.length > 0 ? 0 : 1);
+    // a captura abre no selvagem, onde ficam a geração e a procura
+    focusTeam(mode === 'capture' ? 2 : 1);
     Object.entries(battleModeButtons).forEach(([name, button]) => button.classList.toggle('active', name === mode));
     fighter2Controls.hidden = mode !== 'free';
     fighter2ControlsFilters.hidden = mode !== 'free';

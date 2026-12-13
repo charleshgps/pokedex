@@ -45,6 +45,12 @@ input:focus-visible {
     padding: 8px 12px 14px;
 }
 
+@media (max-width: 899px) {
+    .screen {
+        height: max(100dvh, 640px);
+    }
+}
+
 .screen.active {
     display: flex;
     justify-content: center;
@@ -454,7 +460,7 @@ select.field {
 }
 
 /* janelas baixas: topo menor e peças mais juntas */
-@media (max-height: 760px) {
+@media (max-width: 899px), (max-height: 930px) {
     .device {
         gap: 8px;
         padding-top: 10px;

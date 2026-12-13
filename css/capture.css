@@ -1,6 +1,6 @@
 /* Captura e duelo. */
 /* "Capturados" e o botão numa linha; a geração na outra, inteira */
-.capture-panel .field {
+#captureGen {
     order: 1;
     flex: 1 1 100%;
     min-width: 0;
@@ -61,4 +61,11 @@
 
 .play-prompt.handoff {
     padding: 28px 12px;
+}
+
+@media (min-width: 900px) {
+    #captureGen {
+        flex: 1 1 90px;
+        order: 0;
+    }
 }
